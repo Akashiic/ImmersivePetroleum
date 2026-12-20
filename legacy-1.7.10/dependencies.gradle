@@ -1,0 +1,10 @@
+// All runtime mods are the exact binaries shipped by the Forbidden Series pack (TEOF-7.3).
+// Fetch them with tools/fetch-libs.sh; they are SRG-obfuscated, so RFG deobfuscates them.
+dependencies {
+    devOnlyNonPublishable(rfg.deobf(project.files("libs/ImmersiveEngineering-auto-workbench-test-1-r3.jar")))
+    devOnlyNonPublishable(rfg.deobf(project.files("libs/CodeChickenCore-1.5.2.jar")))
+    devOnlyNonPublishable(rfg.deobf(project.files("libs/NotEnoughItems-2.9.17-GTNH.jar")))
+    devOnlyNonPublishable(rfg.deobf(project.files("libs/CoFHLib-1.2.1-185.jar")))
+    devOnlyNonPublishable(rfg.deobf(project.files("libs/CoFHCore-3.1.4-329.jar")))
+    compileOnly(rfg.deobf(project.files("libs/CraftTweaker-5ea8b73.jar")))
+}

@@ -1,0 +1,43 @@
+package flaxbeard.immersivepetroleum.common.fluids;
+
+import net.minecraft.util.IIcon;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
+
+public final class PetroleumFluid extends Fluid {
+   private final PetroleumFluidSpec spec;
+
+   public PetroleumFluid(PetroleumFluidSpec spec) {
+      super(requireSpec(spec).getRegistryName());
+      this.spec = spec;
+      this.setDensity(spec.getDensity());
+      this.setViscosity(spec.getViscosity());
+      this.setUnlocalizedName("immersivepetroleum." + spec.getRegistryName());
+   }
+
+   public PetroleumFluidSpec getSpec() {
+      return this.spec;
+   }
+
+   public int getColor() {
+      return this.spec.getFallbackTint();
+   }
+
+   public IIcon getStillIcon() {
+      IIcon icon = super.getStillIcon();
+      return icon != null ? icon : FluidRegistry.WATER.getStillIcon();
+   }
+
+   public IIcon getFlowingIcon() {
+      IIcon icon = super.getFlowingIcon();
+      return icon != null ? icon : FluidRegistry.WATER.getFlowingIcon();
+   }
+
+   private static PetroleumFluidSpec requireSpec(PetroleumFluidSpec spec) {
+      if (spec == null) {
+         throw new IllegalArgumentException("spec");
+      } else {
+         return spec;
+      }
+   }
+}

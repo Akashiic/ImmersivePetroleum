@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "immersivepetroleum",
+    "name": "Immersive Petroleum - Forbidden Backport",
+    "description": "A gated 1.7.10 backport and reimplementation of Immersive Petroleum for the Forbidden Series IE runtime.",
+    "version": "0.1.0-alpha.10",
+    "mcversion": "1.7.10",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["Immersive Petroleum Team", "Rede Akashic Backport Project"],
+    "credits": "Original Immersive Petroleum concept and upstream implementation by Flaxbeard/TwistedGate contributors.",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": ["ImmersiveEngineering"]
+  }
+]
