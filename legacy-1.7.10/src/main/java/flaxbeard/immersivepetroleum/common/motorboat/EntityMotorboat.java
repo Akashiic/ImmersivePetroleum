@@ -1026,7 +1026,7 @@ public final class EntityMotorboat extends Entity {
       if (this.worldObj == null || !this.worldObj.isRemote) {
          this.dataWatcher.updateObject(20, this.state.upgradeMask());
          this.dataWatcher.updateObject(21, this.state.amount());
-         this.dataWatcher.updateObject(22, this.state.fuel() == null ? -1 : FluidRegistry.getFluidID(this.state.fuel()));
+         this.dataWatcher.updateObject(22, flaxbeard.immersivepetroleum.common.fluids.FluidIds.of(this.state.fuel()));
          this.dataWatcher.updateObject(23, (byte)this.input);
          this.dataWatcher.updateObject(24, this.turn);
          this.dataWatcher.updateObject(25, (byte)(this.state.isQuarantined() ? 1 : 0));

@@ -7,8 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.Slot;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import org.lwjgl.opengl.GL11;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -24,47 +25,41 @@ public final class GuiCokerUnit extends GuiContainer {
       super(menu);
       this.menu = menu;
       this.xSize = 200;
-      this.ySize = 190;
+      this.ySize = 187;
    }
 
    private String tr(String key) {
       return StatCollector.translateToLocal("gui.immersivepetroleum.coker." + key);
    }
 
+   private static final ResourceLocation TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/coker.png");
+
    protected void drawGuiContainerBackgroundLayer(float partial, int mouseX, int mouseY) {
       int x = this.guiLeft;
       int y = this.guiTop;
-      drawRect(x, y, x + this.xSize, y + this.ySize, -15196380);
-      drawRect(x + 2, y + 2, x + this.xSize - 2, y + this.ySize - 2, -2632760);
-
-      for (Object raw : this.inventorySlots.inventorySlots) {
-         Slot s = (Slot)raw;
-         drawRect(x + s.xDisplayPosition - 1, y + s.yDisplayPosition - 1, x + s.xDisplayPosition + 17, y + s.yDisplayPosition + 17, -11971749);
-         drawRect(x + s.xDisplayPosition, y + s.yDisplayPosition, x + s.xDisplayPosition + 16, y + s.yDisplayPosition + 16, -7171188);
+      GuiParts.background(TEXTURE, x, y, this.xSize, this.ySize);
+      GuiParts.tank(x + 30, y + 12, CokerGuiFields.join(this.menu.values, 22, 23), this.menu.values[1], 16000);
+      GuiParts.tank(x + 150, y + 12, CokerGuiFields.join(this.menu.values, 24, 25), this.menu.values[2], 16000);
+      // Small energy gauge in the right panel, like upstream.
+      GL11.glColor4f(1F, 1F, 1F, 1F);
+      GuiParts.bind(GuiParts.PARTS);
+      int eh = 21 * Math.max(0, Math.min(24000, this.menu.values[0])) / 24000;
+      if (eh > 0) {
+         GuiParts.blit(x + 168, y + 67 + 21 - eh, 89, 3 + 46 - eh, 7, eh, 128, 128);
       }
-
-      this.bar(33, 14, 10, 49, this.menu.values[1], 16000, -13075526);
-      this.bar(156, 14, 10, 49, this.menu.values[2], 16000, -7307208);
-
+      // Chamber windows: coke (dark) under the raw feed (brown), coloured by the chamber phase.
       for (int i = 0; i < 2; i++) {
-         int left = 57 + i * 48;
+         int left = i == 0 ? 74 : 120;
          int base = 3 + i * 5;
-         drawRect(x + left, y + 22, x + left + 31, y + 68, -13616832);
-         this.bar(left + 3, 25, 8, 40, this.menu.values[base + 1] + this.menu.values[base + 2], Math.max(1, this.menu.values[20 + i]), -10135483);
-         this.bar(left + 3, 25, 8, 40, this.menu.values[base + 2], Math.max(1, this.menu.values[20 + i]), -14080216);
-         this.bar(left + 19, 25, 8, 40, this.menu.values[base + 4], 8000, -11167303);
-         drawRect(x + left, y + 72, x + left + 31, y + 76, -9275529);
-         drawRect(
-            x + left,
-            y + 72,
-            x + left + CokerGuiFields.width(CokerGuiFields.timer(this.menu.values, i), CokerGuiFields.duration(this.menu.values, i), 31),
-            y + 76,
-            -5080016
-         );
+         int cap = Math.max(1, this.menu.values[20 + i]);
+         this.bar(left, 24, 6, 38, this.menu.values[base + 1] + this.menu.values[base + 2], cap, 0xFF654321);
+         this.bar(left, 24, 6, 38, this.menu.values[base + 2], cap, 0xFF2A2A2A);
+         int fluid = this.menu.values[base + 4];
+         if (fluid > 0) {
+            int h = Math.max(1, 38 * Math.min(8000, fluid) / 8000);
+            drawRect(x + left, y + 62 - h, x + left + 6, y + 62, 0x804A90D9);
+         }
       }
-
-      drawRect(x + 47, y + 89, x + 168, y + 95, -13353404);
-      drawRect(x + 48, y + 90, x + 48 + 119 * this.menu.values[0] / 24000, y + 94, -4035785);
    }
 
    private String fluidName(int low, int high, String fallback) {
@@ -73,18 +68,13 @@ public final class GuiCokerUnit extends GuiContainer {
    }
 
    private void bar(int x, int y, int w, int h, int amount, int capacity, int color) {
-      drawRect(this.guiLeft + x, this.guiTop + y, this.guiLeft + x + w, this.guiTop + y + h, -14275020);
       int height = h * Math.min(capacity, Math.max(0, amount)) / capacity;
       drawRect(this.guiLeft + x, this.guiTop + y + h - height, this.guiLeft + x + w, this.guiTop + y + h, color);
    }
 
    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-      this.fontRendererObj.drawString(StatCollector.translateToLocal("container.immersivepetroleum.cokerUnit"), 45, 5, 2635324);
-      this.fontRendererObj.drawString("A", 69, 13, 2635324);
-      this.fontRendererObj.drawString("B", 117, 13, 2635324);
-      this.fontRendererObj.drawString(this.tr("feed"), 7, 91, 2635324);
       if (this.menu.values[13] != 0) {
-         this.fontRendererObj.drawString(this.tr("quarantined"), 50, 79, 11546408);
+         this.fontRendererObj.drawString(this.tr("quarantined"), 60, 80, 11546408);
       }
    }
 
@@ -93,20 +83,20 @@ public final class GuiCokerUnit extends GuiContainer {
       int x = mouseX - this.guiLeft;
       int y = mouseY - this.guiTop;
       List<String> lines = new ArrayList<>();
-      if (x >= 47 && x < 169 && y >= 88 && y < 97) {
+      if (x >= 166 && x < 177 && y >= 65 && y < 90) {
          lines.add(this.menu.values[0] + " / 24000 RF");
       }
 
-      if (x >= 30 && x < 46 && y >= 12 && y < 65) {
+      if (x >= 30 && x < 50 && y >= 12 && y < 63) {
          lines.add(this.fluidName(22, 23, this.tr("water")) + ": " + this.menu.values[1] + " / 16000 mB");
       }
 
-      if (x >= 153 && x < 169 && y >= 12 && y < 65) {
+      if (x >= 150 && x < 170 && y >= 12 && y < 63) {
          lines.add(this.fluidName(24, 25, this.tr("residue")) + ": " + this.menu.values[2] + " / 16000 mB");
       }
 
       for (int i = 0; i < 2; i++) {
-         if (x >= 57 + i * 48 && x < 88 + i * 48 && y >= 13 && y < 77) {
+         if (x >= 60 + i * 46 && x < 94 + i * 46 && y >= 18 && y < 80) {
             int b = 3 + i * 5;
             lines.add(this.tr("phase." + this.menu.values[b]));
             lines.add(this.tr("raw") + ": " + this.menu.values[b + 1] + " / " + this.menu.values[20 + i]);

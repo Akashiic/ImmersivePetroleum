@@ -79,7 +79,7 @@ public final class MultiblockShowcase {
          if ("all".equals(filter) || ("," + filter + ",").contains("," + machine.name + ",")) {
             this.shots.add(new Shot(machine, ForgeDirection.NORTH, false));
             this.shots.add(new Shot(machine, ForgeDirection.EAST, machine.structure != null));
-            if ("distillation".equals(machine.name)) {
+            if (guiId(machine.name) >= 0) {
                this.shots.add(new Shot(machine, ForgeDirection.NORTH, false).withGui());
             }
             if ("pumpjack".equals(machine.name) || machine.structure == null) {
@@ -235,6 +235,17 @@ public final class MultiblockShowcase {
       mc.thePlayer.motionX = mc.thePlayer.motionY = mc.thePlayer.motionZ = 0.0;
    }
 
+   /** GUI id of a machine screen, or -1. */
+   static int guiId(String name) {
+      switch (name) {
+         case "derrick": return 0;
+         case "hydrotreater": return 1;
+         case "coker": return 2;
+         case "distillation": return 3;
+         default: return -1;
+      }
+   }
+
    private static final class Machine {
       final String name;
       final Class<?> structure;
@@ -357,7 +368,7 @@ public final class MultiblockShowcase {
          return b;
       }
 
-      /** Fills the distillation tower, powers it and opens its screen for the real player. */
+      /** Fills the distillation tower, powers it, and opens the machine screen for the real player. */
       void openGui(WorldServer world, MinecraftServer server) throws Exception {
          Class<?> s = this.machine.structure;
          Class<?> localPos = Class.forName(s.getName() + "$LocalPos");
@@ -379,7 +390,7 @@ public final class MultiblockShowcase {
          player.playerNetServerHandler.setPlayerLocation(mx + 3.5, my + 1, mz + 3.5, 0F, 0F);
          ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_OPEN tile={} useable={}", new Object[]{tile,
             tile instanceof flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower && ((flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower)tile).isUseableByPlayer(player)});
-         player.openGui(ImmersivePetroleum.instance, 3, world, mx, my, mz);
+         player.openGui(ImmersivePetroleum.instance, guiId(this.machine.name), world, mx, my, mz);
          ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_CONTAINER {}", new Object[]{player.openContainer.getClass().getSimpleName()});
       }
 

@@ -10,10 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
 
 @SideOnly(Side.CLIENT)
 public final class GuiDerrick extends GuiContainer {
@@ -34,8 +32,17 @@ public final class GuiDerrick extends GuiContainer {
    public GuiDerrick(ContainerDerrick container) {
       super(container);
       this.container = container;
-      this.xSize = 176;
-      this.ySize = 190;
+      this.xSize = 200;
+      this.ySize = 164;
+   }
+
+   // The pipe grid editor is its own 176x190 panel, centred on the screen.
+   private int editLeft() {
+      return (this.width - 176) / 2;
+   }
+
+   private int editTop() {
+      return (this.height - 190) / 2;
    }
 
    public void initGui() {
@@ -46,12 +53,14 @@ public final class GuiDerrick extends GuiContainer {
    private void rebuildButtons() {
       this.buttonList.clear();
       if (!this.editing) {
-         this.buttonList.add(new GuiButton(10, this.guiLeft + 120, this.guiTop + 5, 48, 16, tr("grid.open")));
+         this.buttonList.add(new GuiButton(10, this.guiLeft + 125, this.guiTop + 52, 50, 20, tr("grid.open")));
       } else {
-         this.buttonList.add(new GuiButton(11, this.guiLeft + 8, this.guiTop + 168, 38, 17, tr("grid.save")));
-         this.buttonList.add(new GuiButton(12, this.guiLeft + 49, this.guiTop + 168, 38, 17, tr("grid.reset")));
-         this.buttonList.add(new GuiButton(14, this.guiLeft + 90, this.guiTop + 168, 38, 17, tr("grid.vertical")));
-         this.buttonList.add(new GuiButton(13, this.guiLeft + 131, this.guiTop + 168, 37, 17, tr("grid.back")));
+         int l = this.editLeft();
+         int t = this.editTop();
+         this.buttonList.add(new GuiButton(11, l + 8, t + 168, 38, 17, tr("grid.save")));
+         this.buttonList.add(new GuiButton(12, l + 49, t + 168, 38, 17, tr("grid.reset")));
+         this.buttonList.add(new GuiButton(14, l + 90, t + 168, 38, 17, tr("grid.vertical")));
+         this.buttonList.add(new GuiButton(13, l + 131, t + 168, 37, 17, tr("grid.back")));
       }
    }
 
@@ -152,8 +161,8 @@ public final class GuiDerrick extends GuiContainer {
             }
          }
 
-         int gx = mouseX - this.guiLeft - 19;
-         int gz = mouseY - this.guiTop - 24;
+         int gx = mouseX - this.editLeft() - 19;
+         int gz = mouseY - this.editTop() - 24;
          if (this.canEdit() && gx >= 0 && gz >= 0 && gx < 138 && gz < 138) {
             DerrickGrid current = this.draft == null ? DerrickGrid.empty() : this.draft;
             this.draft = current.clicked(gx / 2, gz / 2);
@@ -190,10 +199,11 @@ public final class GuiDerrick extends GuiContainer {
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       if (!this.editing) {
          super.drawScreen(mouseX, mouseY, partialTicks);
+         this.drawTooltips(mouseX, mouseY);
       } else {
          this.drawDefaultBackground();
-         drawRect(this.guiLeft, this.guiTop, this.guiLeft + this.xSize, this.guiTop + this.ySize, -15260629);
-         drawRect(this.guiLeft + 3, this.guiTop + 3, this.guiLeft + this.xSize - 3, this.guiTop + 21, -13942195);
+         drawRect(this.editLeft(), this.editTop(), this.editLeft() + 176, this.editTop() + 190, -15260629);
+         drawRect(this.editLeft() + 3, this.editTop() + 3, this.editLeft() + 176 - 3, this.editTop() + 21, -13942195);
          String label = !this.container.gridEditable
             ? tr("grid.locked")
             : (
@@ -209,9 +219,9 @@ public final class GuiDerrick extends GuiContainer {
                         )
                   )
             );
-         this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(label, 160), this.guiLeft + 8, this.guiTop + 8, 15003888);
-         int left = this.guiLeft + 19;
-         int top = this.guiTop + 24;
+         this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(label, 160), this.editLeft() + 8, this.editTop() + 8, 15003888);
+         int left = this.editLeft() + 19;
+         int top = this.editTop() + 24;
          drawRect(left - 1, top - 1, left + 139, top + 139, -9206390);
          drawRect(left, top, left + 138, top + 138, -15984868);
 
@@ -254,39 +264,58 @@ public final class GuiDerrick extends GuiContainer {
       }
    }
 
+   private static final ResourceLocation TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/derrick.png");
+   private static final ResourceLocation SLOT_FRAME = new ResourceLocation("immersivepetroleum", "textures/gui/distillation.png");
+   private static final int TANK_X = 9;
+   private static final int TANK_Y = 14;
+   private static final int ENERGY_X = 183;
+   private static final int ENERGY_Y = 17;
+   private static final int NIXIE = 0xFF9900;
+   private static final int ERROR = 0xE14A4A;
+
    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-      drawRect(this.guiLeft, this.guiTop, this.guiLeft + this.xSize, this.guiTop + this.ySize, -15260629);
-      drawRect(this.guiLeft + 3, this.guiTop + 3, this.guiLeft + this.xSize - 3, this.guiTop + 24, -13942195);
-      drawRect(this.guiLeft + 25, this.guiTop + 41, this.guiLeft + 43, this.guiTop + 59, -9206390);
-      drawRect(this.guiLeft + 26, this.guiTop + 42, this.guiLeft + 42, this.guiTop + 58, -15984868);
-
-      for (int row = 0; row < 4; row++) {
-         int y = row == 3 ? 166 : 108 + row * 18;
-
-         for (int column = 0; column < 9; column++) {
-            int x = 8 + column * 18;
-            drawRect(this.guiLeft + x - 1, this.guiTop + y - 1, this.guiLeft + x + 17, this.guiTop + y + 17, -11377813);
-            drawRect(this.guiLeft + x, this.guiTop + y, this.guiLeft + x + 16, this.guiTop + y + 16, -14338754);
-         }
-      }
-
-      drawRect(this.guiLeft + 8, this.guiTop + 86, this.guiLeft + 168, this.guiTop + 91, -15984868);
-      int width = this.container.target <= 0 ? 0 : (int)Math.min(160L, 160L * this.container.progress / this.container.target);
-      drawRect(this.guiLeft + 8, this.guiTop + 86, this.guiLeft + 8 + width, this.guiTop + 91, -2381753);
+      GuiParts.background(TEXTURE, this.guiLeft, this.guiTop, this.xSize, this.ySize);
+      // Pipe slot frame, borrowed from the bucket frame of the distillation texture.
+      GuiParts.bind(SLOT_FRAME);
+      GuiParts.blit(this.guiLeft + 90, this.guiTop + 53, 10, 15, 20, 20, 256, 256);
+      GuiParts.tank(this.guiLeft + TANK_X, this.guiTop + TANK_Y, this.container.fluidId, this.container.fluidAmount, 8000);
+      GuiParts.energy(this.guiLeft + ENERGY_X, this.guiTop + ENERGY_Y, this.container.energy, 16000);
    }
 
    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-      this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(tr("title"), 106), 9, 10, 15003888);
-      this.fontRendererObj.drawString(tr("pipes"), 10, 29, 11058629);
-      this.fontRendererObj.drawString(this.container.energy + " / 16000 RF", 52, 30, 15003888);
-      Fluid fluid = FluidRegistry.getFluid(this.container.fluidId);
-      String fluidName = fluid == null ? tr("empty") : fluid.getLocalizedName(new FluidStack(fluid, 1));
-      this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(fluidName, 115), 52, 42, 11058629);
-      this.fontRendererObj.drawString(this.container.fluidAmount + " / 8000 mB", 52, 54, 15003888);
-      this.fontRendererObj.drawString(tr("progress") + " " + this.container.progress + "/" + this.container.target, 8, 73, 15003888);
+      // Info screen in the upstream nixie-tube colour, centred on x 118.
       String status = this.container.machine.getStatusText();
       String label = StatCollector.canTranslate(status) ? StatCollector.translateToLocal(status) : status;
-      this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(label, 160), 8, 96, 14395463);
+      String key = status.substring(status.lastIndexOf('.') + 1);
+      boolean problem = key.startsWith("need_") || key.startsWith("no_") || key.equals("disabled") || key.equals("flooded")
+         || key.equals("quarantined") || key.equals("concrete_purged") || key.equals("physical_blocked") || key.equals("spilling");
+      List<String> lines = this.fontRendererObj.listFormattedStringToWidth(label, 110);
+      int line = 0;
+      for (int i = 0; i < lines.size() && i < 3; i++) {
+         this.centred(lines.get(i), line++, problem ? ERROR : NIXIE);
+      }
+      if (this.container.target > 0) {
+         long pct = 100L * Math.max(0, this.container.progress) / this.container.target;
+         this.centred(tr("progress") + " " + pct + "%", Math.max(line, 3), NIXIE);
+      }
+   }
+
+   private void centred(String text, int line, int color) {
+      this.fontRendererObj.drawString(text, (int)(118.5F - this.fontRendererObj.getStringWidth(text) / 2F), 10 + 9 * line, color);
+   }
+
+   private void drawTooltips(int mouseX, int mouseY) {
+      List<String> tooltip = new ArrayList<>();
+      if (GuiParts.inside(mouseX, mouseY, this.guiLeft + TANK_X, this.guiTop + TANK_Y, GuiParts.TANK_W, GuiParts.TANK_H)) {
+         GuiParts.fluidTooltip(tooltip, null, this.container.fluidId, this.container.fluidAmount, 8000);
+      } else if (GuiParts.inside(mouseX, mouseY, this.guiLeft + ENERGY_X, this.guiTop + ENERGY_Y, GuiParts.ENERGY_W, GuiParts.ENERGY_H)) {
+         tooltip.add(this.container.energy + "/16000 RF");
+      } else if (GuiParts.inside(mouseX, mouseY, this.guiLeft + 92, this.guiTop + 55, 16, 16) && !this.container.getSlot(0).getHasStack()) {
+         tooltip.add(tr("pipes"));
+      }
+      if (!tooltip.isEmpty()) {
+         this.drawHoveringText(tooltip, mouseX, mouseY, this.fontRendererObj);
+      }
    }
 
    private void addTooltip(List<String> lines, String text) {

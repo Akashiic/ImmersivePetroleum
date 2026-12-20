@@ -315,3 +315,5 @@ achievement.immersivepetroleum.mb_cokerunit=This thing is Massive!
 achievement.immersivepetroleum.mb_cokerunit.desc=Form the Coker Unit
 achievement.immersivepetroleum.petcoke=Can we keep it, please?
 achievement.immersivepetroleum.petcoke.desc=Pick up some Petroleum Coke
+gui.immersivepetroleum.empty=Empty
+gui.immersivepetroleum.energy=Energy

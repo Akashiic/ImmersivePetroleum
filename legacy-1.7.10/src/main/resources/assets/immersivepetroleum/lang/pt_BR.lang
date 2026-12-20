@@ -315,3 +315,5 @@ achievement.immersivepetroleum.mb_cokerunit=Essa coisa é enorme!
 achievement.immersivepetroleum.mb_cokerunit.desc=Forme a Unidade de coqueamento
 achievement.immersivepetroleum.petcoke=Podemos ficar com ele?
 achievement.immersivepetroleum.petcoke.desc=Pegue um pouco de Coque de Petróleo
+gui.immersivepetroleum.empty=Vazio
+gui.immersivepetroleum.energy=Energia

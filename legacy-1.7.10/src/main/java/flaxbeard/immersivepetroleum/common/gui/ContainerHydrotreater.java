@@ -74,7 +74,7 @@ public final class ContainerHydrotreater extends Container {
          for (int i = 0; i < 3; i++) {
             this.amounts[i] = this.machine.getTankAmount(i);
             String fluid = this.machine.getTankFluidName(i);
-            this.fluidIds[i] = fluid == null ? -1 : FluidRegistry.getFluidID(fluid);
+            this.fluidIds[i] = flaxbeard.immersivepetroleum.common.fluids.FluidIds.of(fluid);
          }
       }
    }
