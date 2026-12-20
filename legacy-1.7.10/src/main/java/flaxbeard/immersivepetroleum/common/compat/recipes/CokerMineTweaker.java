@@ -38,8 +38,8 @@ public final class CokerMineTweaker {
             washing.amount,
             residual.getFluid().getName(),
             residual.amount,
-            energy,
-            ticks
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.cokerEnergyModifier, energy, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.cokerTimeModifier, ticks)),
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.cokerTimeModifier, ticks)
          );
          MineTweakerAPI.apply(new CokerMineTweaker.Action(recipe, id, false));
       } catch (RuntimeException var12) {

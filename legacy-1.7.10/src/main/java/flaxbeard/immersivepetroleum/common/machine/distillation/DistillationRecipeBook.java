@@ -143,8 +143,8 @@ public final class DistillationRecipeBook {
                new DistillationRecipeSpec.FluidOutput("lubricant", 10)
             ),
             Arrays.asList(new DistillationRecipeSpec.Byproduct("immersivepetroleum:bitumen", 1, 0.07)),
-            1024,
-            1
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationEnergyModifier, 1024, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationTimeModifier, 1)),
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationTimeModifier, 1)
          )
       );
       book.register(
@@ -154,8 +154,8 @@ public final class DistillationRecipeBook {
             10,
             Arrays.asList(new DistillationRecipeSpec.FluidOutput("benzol", 5), new DistillationRecipeSpec.FluidOutput("diesel_sulfur", 5)),
             Collections.emptyList(),
-            1024,
-            1
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationEnergyModifier, 1024, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationTimeModifier, 1)),
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationTimeModifier, 1)
          )
       );
       return book;

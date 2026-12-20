@@ -4,6 +4,10 @@ import flaxbeard.immersivepetroleum.common.well.WellState;
 
 public final class DerrickDrillingEngine {
    public static final int ENERGY_PER_ACTIVE_TICK = 512;
+
+   private static int energy() {
+      return flaxbeard.immersivepetroleum.common.PetroleumConfig.derrickConsumption;
+   }
    public static final int MATERIAL_PER_PROGRESS = 125;
    public static final int TIMER_RESET = 10;
    public static final String CONCRETE = "concrete";
@@ -44,7 +48,7 @@ public final class DerrickDrillingEngine {
          DerrickDrillingEngine.EnergyProbe preflight = probeEnergy(energy);
          if (preflight.failure != null) {
             return preflight.failure;
-         } else if (preflight.amount < 512) {
+         } else if (preflight.amount < energy()) {
             return clean(DerrickDrillingEngine.Status.NO_ENERGY, false, false, false, 0, 0, 0);
          } else {
             DerrickDrillingEngine.PipeLoad pipeLoad = ensurePipeBudget(well, pipes);
@@ -84,21 +88,21 @@ public final class DerrickDrillingEngine {
             int timerBeforeAdvance = state.getTimer();
             boolean progressTick = state.advanceTimer();
             if (!progressTick) {
-               return clean(DerrickDrillingEngine.Status.PHYSICAL_DRILLING, pipeLoaded, true, false, 512, 0, 0);
+               return clean(DerrickDrillingEngine.Status.PHYSICAL_DRILLING, pipeLoaded, true, false, energy(), 0, 0);
             } else {
                DerrickDrillingEngine.PlacementResult placement;
                try {
                   placement = world.placeNextPhysicalPipe();
                } catch (RuntimeException var15) {
                   return uncertain(
-                     DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, 512, "physical placement threw " + var15.getClass().getSimpleName()
+                     DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, energy(), "physical placement threw " + var15.getClass().getSimpleName()
                   );
                }
 
                if (placement == null) {
-                  return uncertain(DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, 512, "physical placement returned null");
+                  return uncertain(DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, energy(), "physical placement returned null");
                } else if (placement.getStatus() == DerrickDrillingEngine.PlacementStatus.BLOCKED) {
-                  return clean(DerrickDrillingEngine.Status.PHYSICAL_BLOCKED, pipeLoaded, true, false, 512, 0, 0);
+                  return clean(DerrickDrillingEngine.Status.PHYSICAL_BLOCKED, pipeLoaded, true, false, energy(), 0, 0);
                } else {
                   int y = placement.getY();
                   if (y >= 0 && y <= 255 && !well.getPhysicalPipeYs().contains(y)) {
@@ -116,12 +120,12 @@ public final class DerrickDrillingEngine {
                            return uncertain(
                               DerrickDrillingEngine.Status.WELL_PROTOCOL_ERROR,
                               pipeLoaded,
-                              512,
+                              energy(),
                               "Well mutation failed after physical commit: " + var16.getClass().getSimpleName()
                            );
                         }
 
-                        return clean(DerrickDrillingEngine.Status.PHYSICAL_PROGRESS, pipeLoaded, true, true, 512, 125, 0);
+                        return clean(DerrickDrillingEngine.Status.PHYSICAL_PROGRESS, pipeLoaded, true, true, energy(), 125, 0);
                      }
                   } else {
                      return rollbackPlacementOrUncertain(state, timerBeforeAdvance, world, y, energy, pipeLoaded, "invalid or duplicate physical pipe Y " + y);
@@ -172,20 +176,20 @@ public final class DerrickDrillingEngine {
                   int timerBeforeAdvance = state.getTimer();
                   boolean progressTick = state.advanceTimer();
                   if (!progressTick) {
-                     return clean(DerrickDrillingEngine.Status.VIRTUAL_DRILLING, pipeLoaded, true, false, 512, 0, 0);
+                     return clean(DerrickDrillingEngine.Status.VIRTUAL_DRILLING, pipeLoaded, true, false, energy(), 0, 0);
                   } else {
                      try {
                         world.repairPhysicalPipes(well.getWellPipeLength(), realPipeLength);
                      } catch (RuntimeException var18) {
                         return uncertain(
-                           DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, 512, "physical repair threw " + var18.getClass().getSimpleName()
+                           DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, energy(), "physical repair threw " + var18.getClass().getSimpleName()
                         );
                      }
 
                      DerrickDrillingEngine.FluidCommit water = commitFluid(fluid, "water");
                      if (water.failure != null) {
                         return uncertain(
-                           DerrickDrillingEngine.Status.FLUID_PROTOCOL_ERROR, pipeLoaded, 512, "water commit failed after physical repair: " + water.detail
+                           DerrickDrillingEngine.Status.FLUID_PROTOCOL_ERROR, pipeLoaded, energy(), "water commit failed after physical repair: " + water.detail
                         );
                      } else {
                         try {
@@ -194,12 +198,12 @@ public final class DerrickDrillingEngine {
                            return uncertain(
                               DerrickDrillingEngine.Status.WELL_PROTOCOL_ERROR,
                               pipeLoaded,
-                              512,
+                              energy(),
                               "Well mutation failed after virtual commit: " + var17.getClass().getSimpleName()
                            );
                         }
 
-                        return clean(DerrickDrillingEngine.Status.VIRTUAL_PROGRESS, pipeLoaded, true, true, 512, 125, 0);
+                        return clean(DerrickDrillingEngine.Status.VIRTUAL_PROGRESS, pipeLoaded, true, true, energy(), 125, 0);
                      }
                   }
                }
@@ -268,14 +272,14 @@ public final class DerrickDrillingEngine {
    private static DerrickDrillingEngine.EnergyProbe probeEnergy(DerrickDrillingEngine.EnergyAccount energy) {
       int amount;
       try {
-         amount = energy.extract(512, true);
+         amount = energy.extract(energy(), true);
       } catch (RuntimeException var3) {
          return DerrickDrillingEngine.EnergyProbe.failure(
             uncertain(DerrickDrillingEngine.Status.ENERGY_PROTOCOL_ERROR, false, 0, "energy simulate threw " + var3.getClass().getSimpleName())
          );
       }
 
-      return amount >= 0 && amount <= 512
+      return amount >= 0 && amount <= energy()
          ? DerrickDrillingEngine.EnergyProbe.success(amount)
          : DerrickDrillingEngine.EnergyProbe.failure(
             uncertain(DerrickDrillingEngine.Status.ENERGY_PROTOCOL_ERROR, false, 0, "energy simulate returned impossible amount " + amount)
@@ -285,18 +289,18 @@ public final class DerrickDrillingEngine {
    private static DerrickDrillingEngine.EnergyCommit commitEnergy(DerrickDrillingEngine.EnergyAccount energy) {
       int amount;
       try {
-         amount = energy.extract(512, false);
+         amount = energy.extract(energy(), false);
       } catch (RuntimeException var3) {
          return DerrickDrillingEngine.EnergyCommit.failure(
             uncertain(DerrickDrillingEngine.Status.ENERGY_PROTOCOL_ERROR, false, 0, "energy execute threw " + var3.getClass().getSimpleName())
          );
       }
 
-      if (amount < 0 || amount > 512) {
+      if (amount < 0 || amount > energy()) {
          return DerrickDrillingEngine.EnergyCommit.failure(
             uncertain(DerrickDrillingEngine.Status.ENERGY_PROTOCOL_ERROR, false, amount > 0 ? amount : 0, "energy execute returned impossible amount " + amount)
          );
-      } else if (amount == 512) {
+      } else if (amount == energy()) {
          return DerrickDrillingEngine.EnergyCommit.success();
       } else {
          return !restoreEnergy(energy, amount)
@@ -400,13 +404,13 @@ public final class DerrickDrillingEngine {
          world.rollbackPlacement(y);
       } catch (RuntimeException var8) {
          return uncertain(
-            DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, 512, detail + "; placement rollback failed: " + var8.getClass().getSimpleName()
+            DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, energy(), detail + "; placement rollback failed: " + var8.getClass().getSimpleName()
          );
       }
 
       state.restoreTimer(timerBeforeAdvance);
-      return !restoreEnergy(energy, 512)
-         ? uncertain(DerrickDrillingEngine.Status.ENERGY_RESTORE_FAILED, pipeLoaded, 512, detail + "; energy rollback failed")
+      return !restoreEnergy(energy, energy())
+         ? uncertain(DerrickDrillingEngine.Status.ENERGY_RESTORE_FAILED, pipeLoaded, energy(), detail + "; energy rollback failed")
          : clean(DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, false, false, 0, 0, 0);
    }
 
@@ -424,16 +428,16 @@ public final class DerrickDrillingEngine {
          world.rollbackPlacement(y);
       } catch (RuntimeException var9) {
          return uncertain(
-            DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, 512, detail + "; placement rollback failed: " + var9.getClass().getSimpleName()
+            DerrickDrillingEngine.Status.WORLD_PROTOCOL_ERROR, pipeLoaded, energy(), detail + "; placement rollback failed: " + var9.getClass().getSimpleName()
          );
       }
 
       state.restoreTimer(timerBeforeAdvance);
       if (mutationUncertain) {
-         return uncertain(DerrickDrillingEngine.Status.FLUID_PROTOCOL_ERROR, pipeLoaded, 512, detail);
+         return uncertain(DerrickDrillingEngine.Status.FLUID_PROTOCOL_ERROR, pipeLoaded, energy(), detail);
       } else {
-         return !restoreEnergy(energy, 512)
-            ? uncertain(DerrickDrillingEngine.Status.ENERGY_RESTORE_FAILED, pipeLoaded, 512, detail + "; energy rollback failed")
+         return !restoreEnergy(energy, energy())
+            ? uncertain(DerrickDrillingEngine.Status.ENERGY_RESTORE_FAILED, pipeLoaded, energy(), detail + "; energy rollback failed")
             : clean(DerrickDrillingEngine.Status.FLUID_PROTOCOL_ERROR, pipeLoaded, false, false, 0, 0, 0);
       }
    }

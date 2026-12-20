@@ -13,7 +13,7 @@ public final class CokerRecipes {
 
    public static CokerRecipes modernDefaults() {
       CokerRecipes recipes = new CokerRecipes();
-      recipes.register(CokerRecipeSpec.modernDefault());
+      recipes.register(CokerRecipeSpec.modernDefault().withConfiguredModifiers());
       return recipes;
    }
 

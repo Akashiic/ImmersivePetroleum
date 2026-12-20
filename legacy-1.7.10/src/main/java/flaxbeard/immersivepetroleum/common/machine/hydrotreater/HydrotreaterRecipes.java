@@ -125,8 +125,8 @@ public final class HydrotreaterRecipes {
             1000,
             "immersiveengineering:dust_sulfur",
             5,
-            8000,
-            100
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterEnergyModifier, 8000, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, 100)),
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, 100)
          )
       );
       book.register(
@@ -140,12 +140,12 @@ public final class HydrotreaterRecipes {
             2000,
             "immersivepetroleum:paraffin_wax",
             2,
-            256000,
-            400
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterEnergyModifier, 256000, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, 400)),
+            flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, 400)
          )
       );
       book.register(
-         new HydrotreaterRecipe("immersivepetroleum:hydrotreater/naphtha_cracking", "naphtha", 1500, "water", 500, "petroleum_gas", 2000, null, 0, 192000, 300)
+         new HydrotreaterRecipe("immersivepetroleum:hydrotreater/naphtha_cracking", "naphtha", 1500, "water", 500, "petroleum_gas", 2000, null, 0, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterEnergyModifier, 192000, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, 300)), flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, 300))
       );
       return book;
    }
