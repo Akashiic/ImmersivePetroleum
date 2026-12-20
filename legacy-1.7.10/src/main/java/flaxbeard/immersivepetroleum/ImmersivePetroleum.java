@@ -86,11 +86,13 @@ public final class ImmersivePetroleum {
    )
    public static CommonProxy proxy;
    public static Logger logger;
+   private static java.io.File configDirectory;
 
    @EventHandler
    public void preInit(FMLPreInitializationEvent event) {
       logger = event.getModLog();
       PetroleumConfig.load(event.getSuggestedConfigurationFile());
+      configDirectory = event.getModConfigurationDirectory();
       PetroleumFluids.registerAll();
       PetroleumWorldFluids.registerAll();
       DerrickCompatFluids.registerAll();
@@ -141,9 +143,17 @@ public final class ImmersivePetroleum {
    @EventHandler
    public void postInit(FMLPostInitializationEvent event) {
       PetroleumRecipeCompatibility.register();
+      flaxbeard.immersivepetroleum.common.reservoir.ReservoirRuntime.install(
+         flaxbeard.immersivepetroleum.common.reservoir.ReservoirConfigLoader.load(configDirectory)
+      );
       PetroleumBucketDispensers.install();
       flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.register();
       proxy.postInitClient();
+   }
+
+   @EventHandler
+   public void serverStarting(cpw.mods.fml.common.event.FMLServerStartingEvent event) {
+      event.registerServerCommand(new flaxbeard.immersivepetroleum.common.command.CommandImmersivePetroleum());
    }
 
    @EventHandler
