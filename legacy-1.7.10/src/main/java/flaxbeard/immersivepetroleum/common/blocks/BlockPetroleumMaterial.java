@@ -19,7 +19,7 @@ public final class BlockPetroleumMaterial extends Block {
             + (kind == BlockPetroleumMaterial.Kind.ASPHALT ? "asphalt" : (kind == BlockPetroleumMaterial.Kind.PETCOKE ? "petcokeBlock" : "paraffinWaxBlock"))
       );
       this.setBlockTextureName(
-         kind == BlockPetroleumMaterial.Kind.PARAFFIN_WAX ? "sandstone_smooth" : (kind == BlockPetroleumMaterial.Kind.PETCOKE ? "coal_block" : "stone")
+         "immersivepetroleum:" + (kind == BlockPetroleumMaterial.Kind.PARAFFIN_WAX ? "paraffin_wax_block" : (kind == BlockPetroleumMaterial.Kind.PETCOKE ? "petcoke_block" : "asphalt"))
       );
       this.setHardness(kind == BlockPetroleumMaterial.Kind.PARAFFIN_WAX ? 0.5F : 2.0F);
       this.setResistance(kind == BlockPetroleumMaterial.Kind.PARAFFIN_WAX ? 0.4F : 10.0F);

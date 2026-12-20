@@ -34,7 +34,7 @@ public final class ItemMotorboat extends Item implements IUpgradeableTool {
    public ItemMotorboat() {
       this.setMaxStackSize(1);
       this.setUnlocalizedName("immersivepetroleum.motorboat");
-      this.setTextureName("minecraft:boat");
+      this.setTextureName("immersivepetroleum:speedboat");
       this.setCreativeTab(ImmersiveEngineering.creativeTab);
    }
 

@@ -36,7 +36,7 @@ public final class ItemOilCan extends ItemFluidContainer {
       super(0, 8000);
       this.setMaxStackSize(1);
       this.setUnlocalizedName("immersivepetroleum.oilCan");
-      this.setTextureName("minecraft:bucket");
+      this.setTextureName("immersivepetroleum:oil_can");
       this.setCreativeTab(ImmersiveEngineering.creativeTab);
    }
 

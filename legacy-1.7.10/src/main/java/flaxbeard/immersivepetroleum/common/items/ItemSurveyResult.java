@@ -19,7 +19,7 @@ import net.minecraftforge.fluids.FluidStack;
 public final class ItemSurveyResult extends Item {
    public ItemSurveyResult() {
       this.setUnlocalizedName("immersivepetroleum.surveyResult");
-      this.setTextureName("minecraft:paper");
+      this.setTextureName("immersivepetroleum:survey_result");
       this.setMaxStackSize(1);
    }
 

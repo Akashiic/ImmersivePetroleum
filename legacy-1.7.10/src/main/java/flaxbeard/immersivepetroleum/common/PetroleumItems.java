@@ -19,20 +19,20 @@ public final class PetroleumItems {
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item PETCOKE = new Item()
       .setUnlocalizedName("immersivepetroleum.petcoke")
-      .setTextureName("minecraft:coal")
+      .setTextureName("immersivepetroleum:petcoke")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item PETCOKE_DUST = new Item()
       .setUnlocalizedName("immersivepetroleum.petcokeDust")
-      .setTextureName("minecraft:gunpowder")
+      .setTextureName("immersivepetroleum:petcoke_dust")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item PARAFFIN_WAX = new Item()
       .setUnlocalizedName("immersivepetroleum.paraffinWax")
-      .setTextureName("minecraft:clay_ball")
+      .setTextureName("immersivepetroleum:paraffin_wax")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item NAPALM_DRY_BUCKET = new Item()
       .setMaxStackSize(1)
       .setUnlocalizedName("immersivepetroleum.napalmDryBucket")
-      .setTextureName("minecraft:bucket")
+      .setTextureName("minecraft:bucket_empty")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item OIL_TANK_RECOVERY = new ItemOilTankRecovery();
    public static final Item COKER_RECOVERY = new Item().setMaxStackSize(1).setUnlocalizedName("immersivepetroleum.cokerRecovery").setTextureName("minecraft:paper");
@@ -54,7 +54,7 @@ public final class PetroleumItems {
    }).setUnlocalizedName("immersivepetroleum.derrickRecovery").setTextureName("minecraft:paper").setMaxStackSize(1);
    public static final Item BITUMEN = new Item()
       .setUnlocalizedName("immersivepetroleum.bitumen")
-      .setTextureName("minecraft:coal")
+      .setTextureName("immersivepetroleum:bitumen")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    private static boolean registered;
 

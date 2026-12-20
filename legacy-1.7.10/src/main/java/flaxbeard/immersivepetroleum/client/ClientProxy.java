@@ -80,6 +80,7 @@ public final class ClientProxy extends CommonProxy {
 
    @Override
    public void initClient() {
+      PetroleumFluidIcons.register();
       LubricationClient.register();
       ProjectorClient.register();
       MolotovClient.register();

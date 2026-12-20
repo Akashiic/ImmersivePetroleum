@@ -22,7 +22,7 @@ public final class ItemProjector extends Item {
    public ItemProjector() {
       this.setMaxStackSize(1);
       this.setUnlocalizedName("immersivepetroleum.projector");
-      this.setTextureName("minecraft:ender_eye");
+      this.setTextureName("immersivepetroleum:schematic");
       this.setCreativeTab(ImmersiveEngineering.creativeTab);
    }
 
