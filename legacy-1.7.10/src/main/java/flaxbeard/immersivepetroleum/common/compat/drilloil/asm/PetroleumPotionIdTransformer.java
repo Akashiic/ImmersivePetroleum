@@ -63,7 +63,7 @@ public final class PetroleumPotionIdTransformer implements IClassTransformer {
          require(
             "net/minecraft/potion/Potion".equals(field.owner)
                && "[Lnet/minecraft/potion/Potion;".equals(field.desc)
-               && ("potionTypes".equals(field.name) || "potionTypes".equals(field.name)),
+               && ("potionTypes".equals(field.name) || "field_76425_a".equals(field.name)),
             "potion array"
          );
          require(nextExecutable(((JumpInsnNode)instructions.get(7)).label) == instructions.get(12), "branch target");

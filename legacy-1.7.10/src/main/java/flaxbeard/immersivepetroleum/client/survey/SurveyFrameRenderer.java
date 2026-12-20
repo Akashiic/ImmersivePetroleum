@@ -7,6 +7,7 @@ import flaxbeard.immersivepetroleum.common.items.ItemSurveyResult;
 import flaxbeard.immersivepetroleum.common.survey.SurveyReport;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.nbt.NBTTagCompound;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
@@ -50,19 +51,32 @@ public final class SurveyFrameRenderer {
       if (event.item == null || !(event.item.getItem() instanceof ItemSurveyResult)) {
          return;
       }
-      SurveyReport report;
-      try {
-         report = ItemSurveyResult.readReport(event.item);
-      } catch (RuntimeException invalid) {
-         return;
+      // Parsing the report every frame for every item frame on screen is costly, so a scan
+      // remembers the tag objects it was drawn for (compared by identity, not content).
+      NBTTagCompound tag = event.item.getTagCompound();
+      Scan scan = null;
+      for (Scan known : this.scans.values()) {
+         if (tag != null && known.drawnFor(tag)) {
+            scan = known;
+            break;
+         }
       }
-      if (report == null || !report.isMap() || report.getId() == null) {
-         return;
-      }
-      Scan scan = this.scans.get(report.getId());
       if (scan == null) {
-         scan = new Scan(report);
-         this.scans.put(report.getId(), scan);
+         SurveyReport report;
+         try {
+            report = ItemSurveyResult.readReport(event.item);
+         } catch (RuntimeException invalid) {
+            return;
+         }
+         if (report == null || !report.isMap() || report.getId() == null) {
+            return;
+         }
+         scan = this.scans.get(report.getId());
+         if (scan == null) {
+            scan = new Scan(report);
+            this.scans.put(report.getId(), scan);
+         }
+         scan.remember(tag);
       }
 
       // Same placement as a vanilla filled map in RenderItemFrame.
@@ -112,6 +126,23 @@ public final class SurveyFrameRenderer {
    private static final class Scan {
       final DynamicTexture texture = new DynamicTexture(SurveyReport.SIZE, SurveyReport.SIZE);
       final ResourceLocation location;
+      /** The last few item tags this scan was drawn for; weak so a dropped item can be collected. */
+      private final java.lang.ref.WeakReference<?>[] tags = new java.lang.ref.WeakReference<?>[4];
+      private int nextTag;
+
+      boolean drawnFor(NBTTagCompound tag) {
+         for (java.lang.ref.WeakReference<?> ref : this.tags) {
+            if (ref != null && ref.get() == tag) {
+               return true;
+            }
+         }
+         return false;
+      }
+
+      void remember(NBTTagCompound tag) {
+         this.tags[this.nextTag] = new java.lang.ref.WeakReference<>(tag);
+         this.nextTag = (this.nextTag + 1) % this.tags.length;
+      }
 
       Scan(SurveyReport report) {
          int[] data = this.texture.getTextureData();
