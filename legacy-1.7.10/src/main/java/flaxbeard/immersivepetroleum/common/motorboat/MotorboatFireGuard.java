@@ -1,10 +1,11 @@
 package flaxbeard.immersivepetroleum.common.motorboat;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -17,8 +18,10 @@ import net.minecraftforge.event.entity.living.LivingEvent;
  * update when the boat it rode last tick is no longer its mount.
  */
 public final class MotorboatFireGuard {
-   private static final String LAST_BOAT = "immersivepetroleum.lastFireproofBoat";
-   private static final String GRACE = "immersivepetroleum.antiDismountFire";
+   // Kept in memory, not in the entity's NBT: writing ForgeData on every living entity each tick
+   // gave every mob a saved tag, and a saved entity id means nothing after a reload.
+   private final Map<EntityLivingBase, EntityMotorboat> lastBoat = new WeakHashMap<>();
+   private final Map<EntityLivingBase, Long> grace = new WeakHashMap<>();
 
    static EntityMotorboat boatOf(Entity entity) {
       Entity mount = entity == null ? null : entity.ridingEntity;
@@ -46,13 +49,10 @@ public final class MotorboatFireGuard {
          event.setCanceled(true);
          return;
       }
-      NBTTagCompound data = living.getEntityData();
-      if (living.isBurning() && data.hasKey(GRACE)) {
-         if (living.worldObj.getTotalWorldTime() <= data.getLong(GRACE)) {
-            living.extinguish();
-            event.setCanceled(true);
-         }
-         data.removeTag(GRACE);
+      Long until = living.isBurning() ? this.grace.remove(living) : null;
+      if (until != null && living.worldObj.getTotalWorldTime() <= until) {
+         living.extinguish();
+         event.setCanceled(true);
       }
    }
 
@@ -62,18 +62,16 @@ public final class MotorboatFireGuard {
       if (living.worldObj.isRemote) {
          return;
       }
-      NBTTagCompound data = living.getEntityData();
       EntityMotorboat boat = boatOf(living);
       if (fireproof(boat)) {
          if (living.isBurning()) {
             living.extinguish();
          }
-         data.setInteger(LAST_BOAT, boat.getEntityId());
-      } else if (data.hasKey(LAST_BOAT)) {
-         Entity last = living.worldObj.getEntityByID(data.getInteger(LAST_BOAT));
-         data.removeTag(LAST_BOAT);
-         if (last instanceof EntityMotorboat && boat == null && inLava((EntityMotorboat)last)) {
-            data.setLong(GRACE, living.worldObj.getTotalWorldTime() + 2L);
+         this.lastBoat.put(living, boat);
+      } else if (!this.lastBoat.isEmpty()) {
+         EntityMotorboat last = this.lastBoat.remove(living);
+         if (last != null && !last.isDead && last.worldObj == living.worldObj && boat == null && inLava(last)) {
+            this.grace.put(living, living.worldObj.getTotalWorldTime() + 2L);
             living.extinguish();
          }
       }
