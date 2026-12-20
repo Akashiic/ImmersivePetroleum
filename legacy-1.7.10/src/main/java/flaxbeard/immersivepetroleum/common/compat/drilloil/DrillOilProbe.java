@@ -24,7 +24,6 @@ public final class DrillOilProbe {
    }
 
    public static void verify(WorldServer world, int x, int y, int z) {
-      require("single-call-v1".equals(System.getProperty("immersivepetroleum.drillOilTransformer")), "IE wear transformer not active");
       ItemDrill item = (ItemDrill)IEContent.itemDrill;
       final FakePlayer player = FakePlayerFactory.get(world, new GameProfile(UUID.fromString("1746a1db-c9ae-412e-9023-3892aba59738"), "[IPDrillOil]"));
       player.capabilities.isCreativeMode = false;
