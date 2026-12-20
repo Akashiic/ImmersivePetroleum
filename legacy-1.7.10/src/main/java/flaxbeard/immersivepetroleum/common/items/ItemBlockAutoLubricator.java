@@ -50,7 +50,7 @@ public final class ItemBlockAutoLubricator extends ItemBlock {
          final String token = TileEntityAutoLubricator.newToken();
          int yaw = MathHelper.floor_double(player.rotationYaw * 4.0F / 360.0F + 0.5) & 3;
          final ForgeDirection facing = new ForgeDirection[]{ForgeDirection.SOUTH, ForgeDirection.WEST, ForgeDirection.NORTH, ForgeDirection.EAST}[yaw];
-         return OwnedItemPlacement.place(stack, player, world, block, x, y, z, side, new int[]{0, 1}, true, new OwnedItemPlacement.Builder() {
+         boolean placed = OwnedItemPlacement.place(stack, player, world, block, x, y, z, side, new int[]{0, 1}, true, new OwnedItemPlacement.Builder() {
             @Override
             public void build(OwnedItemPlacement.Context context) {
                for (int i = 0; i < 2; i++) {
@@ -99,6 +99,12 @@ public final class ItemBlockAutoLubricator extends ItemBlock {
                }
             }
          });
+         if (placed && flaxbeard.immersivepetroleum.common.lubrication.LubricationMachines.resolve(world, x + facing.offsetX, y, z + facing.offsetZ) != null) {
+            // Upstream: placed facing a machine it can lubricate.
+            flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "auto_lubricator");
+         }
+
+         return placed;
       } else {
          return false;
       }

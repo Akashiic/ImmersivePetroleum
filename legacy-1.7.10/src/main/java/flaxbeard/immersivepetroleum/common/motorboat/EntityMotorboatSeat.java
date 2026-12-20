@@ -26,7 +26,8 @@ public final class EntityMotorboatSeat extends Entity {
       this.setPosition(host.posX, host.posY, host.posZ);
    }
 
-   EntityMotorboat host() {
+   /** The boat this seat belongs to, or null while it is not bound. */
+   public EntityMotorboat host() {
       return this.host;
    }
 
