@@ -49,7 +49,14 @@ public final class MultiblockDistillationTower implements IMultiblock {
 
             return false;
          } else {
-            return world.isRemote ? true : this.formTransactional(world, matches.get(0));
+            if (world.isRemote) {
+               return true;
+            }
+            boolean formed = this.formTransactional(world, matches.get(0));
+            if (formed) {
+               flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "mb_distillationtower");
+            }
+            return formed;
          }
       }
    }
