@@ -51,6 +51,9 @@ import net.minecraftforge.common.util.ForgeDirection;
  */
 @SideOnly(Side.CLIENT)
 public final class MultiblockShowcase {
+   /** {@code -Dimmersivepetroleum.showcaseHeldProjector=true}: also show the projector item in hand, hotbar and on the ground. */
+   private static final boolean HELD_PROJECTOR = Boolean.getBoolean("immersivepetroleum.showcaseHeldProjector");
+
    public static final String PROPERTY = "immersivepetroleum.showcase";
    private static final int BASE_X = 0;
    private static final int BASE_Y = 4;
@@ -161,7 +164,20 @@ public final class MultiblockShowcase {
          mc.displayGuiScreen(null);
       }
       mc.thePlayer.capabilities.isFlying = true;
-      mc.gameSettings.hideGUI = true;
+      mc.gameSettings.hideGUI = !HELD_PROJECTOR;
+      if (HELD_PROJECTOR) {
+         // Hand + hotbar + a dropped copy show the first-person, inventory and entity item renders.
+         mc.thePlayer.inventory.currentItem = 0;
+         mc.thePlayer.inventory.mainInventory[0] = new net.minecraft.item.ItemStack(flaxbeard.immersivepetroleum.common.projector.PetroleumProjectorContent.ITEM_PROJECTOR);
+         mc.thePlayer.inventory.mainInventory[1] = new net.minecraft.item.ItemStack(flaxbeard.immersivepetroleum.common.projector.PetroleumProjectorContent.ITEM_PROJECTOR);
+         if (this.stage == 2 && this.wait == 1) {
+            net.minecraft.entity.item.EntityItem drop = new net.minecraft.entity.item.EntityItem(mc.theWorld, mc.thePlayer.posX + mc.thePlayer.getLookVec().xCoord * 2.0,
+               mc.thePlayer.posY - 0.5, mc.thePlayer.posZ + mc.thePlayer.getLookVec().zCoord * 2.0, new net.minecraft.item.ItemStack(flaxbeard.immersivepetroleum.common.projector.PetroleumProjectorContent.ITEM_PROJECTOR));
+            drop.motionX = drop.motionY = drop.motionZ = 0.0;
+            drop.delayBeforeCanPickup = 10000;
+            mc.theWorld.spawnEntityInWorld(drop);
+         }
+      }
       Shot shot = this.shots.get(this.index);
       switch (this.stage) {
          case 0:
