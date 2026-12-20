@@ -34,29 +34,14 @@ public final class FlarestackRenderer extends TileEntitySpecialRenderer {
       return MESH.length;
    }
 
+   private static final net.minecraft.util.ResourceLocation TEXTURE = flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.texture("block/obj/flarestack.png");
+
+   /** Draws the original flarestack model; origin is the block's bottom centre. */
    public static void draw(int brightness) {
       GL11.glDisable(2884);
-      IIcon icon = Blocks.iron_block.getIcon(0, 0);
-      Tessellator t = Tessellator.instance;
-      t.startDrawingQuads();
-      t.setBrightness(brightness);
-
-      for (double[] q : MESH) {
-         t.setNormal((float)q[12], (float)q[13], (float)q[14]);
-         t.setColorOpaque_F((float)q[15], (float)q[16], (float)q[17]);
-
-         for (int i = 0; i < 4; i++) {
-            t.addVertexWithUV(
-               q[i * 3],
-               q[i * 3 + 1],
-               q[i * 3 + 2],
-               i != 0 && i != 3 ? icon.getMaxU() : icon.getMinU(),
-               i < 2 ? icon.getMinV() : icon.getMaxV()
-            );
-         }
-      }
-
-      t.draw();
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.renderBlockModel("block/flarestack.obj", TEXTURE, -0.5, 0.0, -0.5, 0);
+      flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.bind(TextureMap.locationBlocksTexture);
    }
 
    private static double[][] build() {

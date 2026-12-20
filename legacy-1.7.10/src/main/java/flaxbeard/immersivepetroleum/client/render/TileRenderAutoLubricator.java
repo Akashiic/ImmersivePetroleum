@@ -113,20 +113,54 @@ public final class TileRenderAutoLubricator extends TileEntitySpecialRenderer {
       GL11.glRotatef(degrees, 0.0F, 1.0F, 0.0F);
    }
 
+   private static final net.minecraft.util.ResourceLocation LUBRICATOR_TEXTURE = flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.texture("models/lubricator.png");
+
+   /** Lubricant column inside the glass, as upstream: x/z 0.25..0.75, from y 0.875 up by the fill level. */
+   private static void drawLubricant(double level) {
+      net.minecraftforge.fluids.Fluid fluid = net.minecraftforge.fluids.FluidRegistry.getFluid("lubricant");
+      IIcon icon = fluid == null ? null : fluid.getStillIcon();
+      if (icon == null) {
+         return;
+      }
+      flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.bind(TextureMap.locationBlocksTexture);
+      double r = 0.25;
+      double y0 = 0.875;
+      double y1 = y0 + level;
+      double u0 = icon.getMinU();
+      double u1 = icon.getInterpolatedU(8.0);
+      double v0 = icon.getInterpolatedV(16.0 * (1.0 - level));
+      double v1 = icon.getMaxV();
+      int color = fluid.getColor();
+      Tessellator t = Tessellator.instance;
+      t.startDrawingQuads();
+      t.setColorOpaque((color >> 16) & 255, (color >> 8) & 255, color & 255);
+      double[][] sides = {{-r, -r, r, -r}, {r, -r, r, r}, {r, r, -r, r}, {-r, r, -r, -r}};
+      for (double[] e : sides) {
+         t.addVertexWithUV(e[0], y0, e[1], u0, v1);
+         t.addVertexWithUV(e[2], y0, e[3], u1, v1);
+         t.addVertexWithUV(e[2], y1, e[3], u1, v0);
+         t.addVertexWithUV(e[0], y1, e[1], u0, v0);
+      }
+      double tv = icon.getInterpolatedV(8.0);
+      t.addVertexWithUV(-r, y1, -r, u0, icon.getMinV());
+      t.addVertexWithUV(-r, y1, r, u0, tv);
+      t.addVertexWithUV(r, y1, r, u1, tv);
+      t.addVertexWithUV(r, y1, -r, u1, icon.getMinV());
+      t.draw();
+   }
+
    public static void drawModel(int amount, boolean active, int brightness) {
       if (compiling == null) {
-         draw(MODEL, brightness);
+         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
          if (amount > 0) {
-            GL11.glPushMatrix();
-
-            try {
-               GL11.glTranslated(0.0, 0.55, 0.0);
-               GL11.glScaled(1.0, 1.06 * Math.min(8000, amount) / 8000.0, 1.0);
-               draw(LIQUID, brightness);
-            } finally {
-               GL11.glPopMatrix();
-            }
+            drawLubricant(Math.min(1.0, amount / (double)flaxbeard.immersivepetroleum.common.tile.TileEntityAutoLubricator.CAPACITY));
          }
+         // Upstream blockstate: east 0, south 90, west 180, north 270; callers turn north to 0.
+         GL11.glEnable(GL11.GL_BLEND);
+         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+         flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.renderBlockModel("block/autolubricator.obj", LUBRICATOR_TEXTURE, -0.5, 0.0, -0.5, 270);
+         GL11.glDisable(GL11.GL_BLEND);
+         flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.bind(TextureMap.locationBlocksTexture);
       } else {
          int wood = 0;
          int metal = 1;

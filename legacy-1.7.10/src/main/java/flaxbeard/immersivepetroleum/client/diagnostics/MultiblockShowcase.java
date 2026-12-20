@@ -70,14 +70,15 @@ public final class MultiblockShowcase {
          new Machine("distillation", DistillationStructure.class, DistillationMaterials.class, MultiblockDistillationTower.INSTANCE),
          new Machine("coker", CokerStructure.class, CokerMaterials.class, MultiblockCokerUnit.INSTANCE),
          new Machine("hydrotreater", HydrotreaterStructure.class, HydrotreaterMaterials.class, MultiblockHydrotreater.INSTANCE),
-         new Machine("oiltank", OilTankStructure.class, OilTankMaterials.class, MultiblockOilTank.INSTANCE)
+         new Machine("oiltank", OilTankStructure.class, OilTankMaterials.class, MultiblockOilTank.INSTANCE),
+         new Machine("small", null, null, null)
       };
 
       for (Machine machine : machines) {
          if ("all".equals(filter) || ("," + filter + ",").contains("," + machine.name + ",")) {
             this.shots.add(new Shot(machine, ForgeDirection.NORTH, false));
-            this.shots.add(new Shot(machine, ForgeDirection.EAST, true));
-            if ("pumpjack".equals(machine.name)) {
+            this.shots.add(new Shot(machine, ForgeDirection.EAST, machine.structure != null));
+            if ("pumpjack".equals(machine.name) || machine.structure == null) {
                this.shots.add(new Shot(machine, ForgeDirection.SOUTH, false));
                this.shots.add(new Shot(machine, ForgeDirection.WEST, false));
             }
@@ -249,6 +250,9 @@ public final class MultiblockShowcase {
       }
 
       double[] build(WorldServer world) throws Exception {
+         if (this.machine.structure == null) {
+            return this.buildSmall(world);
+         }
          Class<?> s = this.machine.structure;
          Class<?> localPos = Class.forName(s.getName() + "$LocalPos");
          Method toWorld = s.getMethod("toWorld", int.class, int.class, int.class, ForgeDirection.class, boolean.class, localPos);
@@ -329,6 +333,32 @@ public final class MultiblockShowcase {
          }
 
          return b;
+      }
+
+      /** Places the single-block machines in a row with a fake player looking toward {@link #facing}. */
+      double[] buildSmall(WorldServer world) {
+         String[] items = {"flarestack", "gas_generator", "auto_lubricator", "seismic_survey"};
+         net.minecraftforge.common.util.FakePlayer player = FakePlayerFactory.getMinecraft(world);
+         float yaw = this.facing == ForgeDirection.SOUTH ? 0F : this.facing == ForgeDirection.WEST ? 90F : this.facing == ForgeDirection.NORTH ? 180F : 270F;
+         player.rotationYaw = yaw;
+         player.rotationYawHead = yaw;
+         player.rotationPitch = 0F;
+         int y = BASE_Y - 1;
+         for (int i = 0; i < items.length; i++) {
+            int x = BASE_X + i * 3;
+            int z = BASE_Z;
+            player.setPosition(x + 0.5 - 4 * this.facing.offsetX, BASE_Y, z + 0.5 - 4 * this.facing.offsetZ);
+            net.minecraft.item.Item item = cpw.mods.fml.common.registry.GameRegistry.findItem("immersivepetroleum", items[i]);
+            ItemStack held = item == null ? null : new ItemStack(item);
+            player.inventory.setInventorySlotContents(player.inventory.currentItem, held);
+            boolean ok = item != null && item.onItemUse(held, player, world, x, y, z, 1, 0.5F, 1.0F, 0.5F);
+            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+            ImmersivePetroleum.logger.info("IP_SHOWCASE_PLACE {} {} ok={}", new Object[]{this.name(), items[i], ok});
+            for (int dy = 0; dy < 3; dy++) {
+               this.placed.add(new int[]{x, BASE_Y + dy, z});
+            }
+         }
+         return new double[]{BASE_X, BASE_Y, BASE_Z, BASE_X + 3 * items.length - 2, BASE_Y + 2, BASE_Z + 1};
       }
 
       void clear(WorldServer world) {
