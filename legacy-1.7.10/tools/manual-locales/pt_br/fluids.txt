@@ -1,0 +1,52 @@
+Derivados de Petróleo
+Pelo Menos Não é GT5u
+<&crude>
+O petróleo bruto é uma substância preta e pegajosa que vaza de <link;immersivepetroleum:reservoir;reservatórios> pelo mundo. É o recurso base de onde todos os outros derivados de petróleo tiram sua matéria-prima, e é essencial na jornada do engenheiro petroquímico.
+
+Depois de extraído dos reservatórios, o petróleo bruto pode ser separado na <link;immersivepetroleum:distillationtower;Torre de Destilação>.
+<&lubricant>
+O lubrificante é a fração mais pesada destilável direto do <link;immersivepetroleum:fluids;petróleo bruto;crude>, e é melhor usado para aumentar a velocidade das máquinas lubrificando-as. Pode ser processado em <link;immersivepetroleum:fluids;parafina;paraffin>.
+
+Se essas aplicações não forem úteis, ele pode ser queimado no queimador de excedentes ou craqueado em <link;immersivepetroleum:fluids;diesel sulfurado;diesel>.
+<&diesel>
+O diesel e o diesel sulfurado são os combustíveis pesados do engenheiro petroquímico, podendo ser usados no <link;diesel_generator;Gerador a Diesel> para gerar energia em grande escala.
+
+O diesel sulfurado é uma fonte fácil de enxofre, e é a segunda fração mais pesada destilável do <link;immersivepetroleum:fluids;petróleo bruto;crude>.
+<&kerosene>
+O querosene é um combustível médio usável no <link;diesel_generator;Gerador a Diesel> para gerar energia em grande escala. Pode ser separado em frações leve e pesada para transformar <link;immersivepetroleum:fluids;Nafta;naphtha> em <link;immersivepetroleum:fluids;gasolina;gasoline>.
+
+Por ser uma fração mais leve que o <link;immersivepetroleum:fluids;diesel;diesel>, o querosene não acumula enxofre e não precisa ser dessulfurizado.
+<&naphtha>
+A nafta é um combustível leve e volátil usável em <link;immersivepetroleum:portable_generator;Geradores Portáteis> ou na <link;immersivepetroleum:speedboat;Lancha a Motor>, e é a fração mais leve do <link;immersivepetroleum:fluids;petróleo bruto;crude>.
+
+Sua volatilidade pode ser controlada misturando-a com aditivos para formar <link;immersivepetroleum:fluids;gasolina;gasoline>.
+
+A nafta é matéria-prima química para plásticos, e é usada para produzir <link;industrial_fluids;resina fenólica;resin_acetaldehyde> a partir dos seus <link;immersivepetroleum:fluids;produtos de craqueamento;petroleum_gas>.
+<&bitumen>
+O betume é um sólido escuro e pegajoso que pode servir de aglutinante artificial para concreto, formando <link;immersivepetroleum:asphalt;concreto asfáltico>, ou ser pirolisado para fazer <link;immersivepetroleum:fluids;coque de petróleo;petroleum_coke>.
+
+O betume é gerado lentamente pela destilação do <link;immersivepetroleum:fluids;petróleo bruto;crude>.
+<&petroleum_gas>
+O Gás de Petróleo não é destilável direto do petróleo bruto; essa matéria-prima mais leve precisa ser craqueada a partir da <link;immersivepetroleum:fluids;Nafta;naphtha>.
+
+Por ser gasoso, o gás de petróleo não pode ser usado em geradores. Em vez disso, serve de matéria-prima química para <link;industrial_fluids;resina fenólica;resin_acetaldehyde>.
+<&benzol>
+O §2Benzol§r é uma matéria-prima aromática intermediária usada em produtos refinados como a <link;immersivepetroleum:fluids;Gasolina;gasoline> ou o <link;immersivepetroleum:plastics;Duroplast;plastics2>
+
+O §2Benzol§r pode ser obtido pela destilação secundária do <link;immersivepetroleum:fluids;Querosene;kerosene>, como sua fração mais leve.
+<&gasoline>
+A gasolina é um combustível leve de alta qualidade, ideal para o <link;immersivepetroleum:portable_generator;Gerador Portátil> ou a <link;immersivepetroleum:speedboat;Lancha a Motor>, e também pode ser usada no <link;immersivepetroleum:fluids;napalm;napalm>.
+
+Ela tem volatilidade reduzida e eficiência maior no <link;immersivepetroleum:portable_generator;Gerador Portátil>.
+
+A gasolina é misturada na <link;refinery;Refinaria> adicionando <link;immersivepetroleum:fluids;Benzol;benzol> à <link;immersivepetroleum:fluids;Nafta;naphtha>.
+<&napalm>
+O napalm é uma substância extremamente inflamável que pode ser feita no <link;mixer;Misturador> com <link;immersivepetroleum:fluids;gasolina;gasoline> e três medidas de granulado de alumínio. Serve pra pouca coisa além de destruição gratuita: quando aceso, o fogo se espalha quase na hora pela superfície, permitindo um desmatamento rápido. Além disso, é um combustível muito eficaz para o <link;chemical_thrower;Lança-Químicos>.
+<&paraffin>
+A parafina é um sólido ceroso que pode substituir a cera de abelha, servindo para fazer velas ou encerar cobre para impedir que oxide.
+
+A parafina é obtida lentamente pelo desparafinamento sob alta pressão do <link;immersivepetroleum:fluids;lubrificante;lubricant>.
+<&petroleum_coke>
+O coque de petróleo é um alótropo de carbono de alta pureza, equivalente ao coque de carvão. Pode ser usado para fazer aço, ou comprimido em <link;coke_and_graphite;grafite HOP;graphite>.
+
+O coque de petróleo é obtido pelo coqueamento em alta temperatura do <link;immersivepetroleum:fluids;betume;bitumen>.

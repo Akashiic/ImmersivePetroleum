@@ -94,6 +94,7 @@ public final class ClientProxy extends CommonProxy {
       }
 
       MultiblockShowcase.registerIfRequested();
+      flaxbeard.immersivepetroleum.client.diagnostics.ManualShowcase.registerIfRequested();
       TileRenderCokerUnit cokerRenderer = new TileRenderCokerUnit();
       ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCokerUnit.class, cokerRenderer);
       if ("smoke".equals(System.getProperty("immersivepetroleum.cokerRendererProbe", "").trim())) {

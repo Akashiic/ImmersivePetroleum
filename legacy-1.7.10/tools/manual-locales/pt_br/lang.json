@@ -1,0 +1,21 @@
+{
+	"desc.immersivepetroleum.info.reservoir.oil": "Reservatório de Petróleo",
+	"desc.immersivepetroleum.info.reservoir.aquifer": "Aquífero",
+	"desc.immersivepetroleum.info.reservoir.lava": "Câmara de Magma",
+	"ie.manual.entry.reservoirs.title": "Reservatórios de Fluido",
+	"ie.manual.entry.reservoirs.subtitle": "Ouro negro",
+	"ie.manual.entry.reservoirs.oil0": "Minerando perto da rocha-mãe, você às vezes notou uma substância preta, escorregadia e inflamável: <link;immersivepetroleum:fluids;§o§npetróleo §o§nbruto§r>. O Petróleo Bruto é só um dos muitos fluidos que existem debaixo da rocha impenetrável, mas você não vai conseguir romper essas reservas sozinho.\n\nCom a ajuda de uma <link;immersivepetroleum:derrick;§o§nmáquina §o§nprojetada §o§npara §o§nisso§r> talvez você consiga pôr as mãos no conteúdo desses reservatórios.<np>",
+	"ie.manual.entry.reservoirs.oil1": "A §o§nFerramenta §o§nde §o§nLevantamento §o§nSísmico§r encontra reservatórios de fluido escutando as ondas infrassônicas refletidas pela explosão de um <link;revolver_cartridges;§o§nCartucho de Chumbo Grosso§r;buckshot>. Carregue o chumbo grosso e clique com o botão direito na ferramenta para gerar um mapa dos reservatórios ao redor, que serve para triangular a localização exata.<np>",
+	"ie.manual.entry.reservoirs.oil2": "Cada reservatório fornece um único tipo de fluido; os tipos estão listados nas páginas a seguir.<np>",
+	"ie.manual.entry.reservoirs.consonant": "O",
+	"ie.manual.entry.reservoirs.vowel": "O",
+	"ie.manual.entry.reservoirs.dim.valid": "%3$s §l%1$s§r é um tipo de reservatório de fluido encontrado em %2$s.",
+	"ie.manual.entry.reservoirs.dim.invalid": "%3$s §l%1$s§r é um tipo de reservatório de fluido encontrado em qualquer lugar, menos em %2$s.",
+	"ie.manual.entry.reservoirs.dim.any": "%2$s §l%1$s§r é um tipo de reservatório de fluido encontrado em qualquer Dimensão.",
+	"ie.manual.entry.reservoirs.bio.valid": "Este reservatório é gerado em biomas %s.",
+	"ie.manual.entry.reservoirs.bio.invalid": "Este reservatório não é gerado em biomas %s.",
+	"ie.manual.entry.reservoirs.bio.any": "Este reservatório é gerado em qualquer bioma.",
+	"ie.manual.entry.reservoirs.content": "%1$s %6$s\nEle contém de %3$s a %4$s baldes de %2$s.%5$s",
+	"ie.manual.entry.reservoirs.replenish": "\nQuando o reservatório fica abaixo de %3$dB, %1$dmB/tick de %2$s residual se repõe até a pressão de equilíbrio.",
+	"ie.manual.entry.reservoirs.replenish_depleted": "\nDepois que o reservatório se esgota, a Pumpjack ainda extrai %1$dmB/tick de %2$s residual."
+}

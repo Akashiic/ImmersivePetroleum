@@ -1,0 +1,17 @@
+Lubrificação
+Desliza Que é Uma Beleza
+Rolamentos e caixas de engrenagem lubrificados estão em quase toda máquina, mas caixas e rolamentos de serviço pesado se beneficiam de ter o lubrificante trocado com frequência.
+
+Máquinas com alta carga mecânica, como a <link;immersivepetroleum:pumpjack;Pumpjack>, a <link;excavator;Escavadeira> e o <link;crusher;Triturador>, podem ser lubrificadas ativamente para aumentar sua velocidade em 25%.
+
+Golems de Ferro podem ser lubrificados, aumentando temporariamente sua velocidade e força.<np>
+<&lubricant0>
+O <link;immersivepetroleum:fluids;lubrificante de petróleo;lubricant> é o lubrificante mais eficaz, mas o §lÓleo Vegetal§r também pode lubrificar máquinas, ao custo de consumir muito mais lubrificante.
+
+Golems de Ferro e máquinas pingam lubrificante usado enquanto estão em uso, um sinal prático de que a máquina está lubrificada.
+<&lubricant1>A Almotolia aplica lubrificante manualmente nas máquinas. Com a almotolia cheia, basta usá-la num bloco válido para lubrificá-lo.
+
+Um <link;chemical_thrower;Lança-Químicos> também pode aplicar lubrificante nos blocos, embora com menos eficiência. Basta borrifar lubrificante na máquina.
+<&lubricant2>
+O Lubrificador Automático acaba com o tédio da aplicação manual, lubrificando enquanto tiver fluido.
+O ponto onde ele deve ser acoplado fica destacado enquanto você segura um lubrificador. Quando colocado corretamente, canos se formam ao redor da máquina.

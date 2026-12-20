@@ -1,0 +1,392 @@
+[
+ {
+  "key": "derrick",
+  "pages": [
+   {
+    "anchor": "derrick0",
+    "multiblock": "derrick"
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "pumpjack",
+  "pages": [
+   {
+    "anchor": "pumpjack0",
+    "multiblock": "pumpjack"
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "oiltank",
+  "pages": [
+   {
+    "anchor": "oiltank0",
+    "multiblock": "oiltank"
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "distillation",
+  "pages": [
+   {
+    "anchor": "distillationtower0",
+    "multiblock": "distillationtower"
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "hydrotreater",
+  "pages": [
+   {
+    "anchor": "hydrotreater0",
+    "multiblock": "hydrotreater"
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "coker",
+  "pages": [
+   {
+    "anchor": "cokerunit0",
+    "multiblock": "cokerunit"
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "plastics",
+  "pages": [
+   {
+    "anchor": "plastics0",
+    "items": [
+     "immersiveengineering:phenolic_resin_bucket",
+     "immersiveengineering:plate_duroplast",
+     "immersiveengineering:duroplast"
+    ]
+   },
+   {
+    "text": "s0"
+   },
+   {
+    "anchor": "plastics1",
+    "items": [
+     "immersivepetroleum:petroleum_gas_bucket"
+    ]
+   },
+   {
+    "text": "s1"
+   },
+   {
+    "anchor": "plastics2",
+    "items": [
+     "immersivepetroleum:benzol_bucket",
+     "immersivepetroleum:petroleum_gas_bucket"
+    ]
+   },
+   {
+    "text": "s2"
+   }
+  ]
+ },
+ {
+  "key": "generator",
+  "pages": [
+   {
+    "anchor": "portable_generator0",
+    "crafting": [
+     "immersivepetroleum:gas_generator"
+    ]
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "lubrication",
+  "pages": [
+   {
+    "text": "s0"
+   },
+   {
+    "anchor": "lubricant0",
+    "items": [
+     "immersivepetroleum:lubricant_bucket",
+     "immersiveengineering:plantoil_bucket"
+    ]
+   },
+   {
+    "text": "s1"
+   },
+   {
+    "anchor": "lubricant1",
+    "crafting": [
+     "immersivepetroleum:oil_can"
+    ]
+   },
+   {
+    "text": "s2"
+   },
+   {
+    "anchor": "lubricant2",
+    "crafting": [
+     "immersivepetroleum:auto_lubricator"
+    ]
+   },
+   {
+    "text": "s3"
+   }
+  ]
+ },
+ {
+  "key": "flarestack",
+  "pages": [
+   {
+    "anchor": "flarestack0",
+    "crafting": [
+     "immersivepetroleum:flarestack"
+    ]
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "projector",
+  "pages": [
+   {
+    "anchor": "projector0",
+    "crafting": [
+     "immersivepetroleum:projector"
+    ]
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "motorboat",
+  "pages": [
+   {
+    "anchor": "speedboat0",
+    "crafting": [
+     "immersivepetroleum:motorboat"
+    ]
+   },
+   {
+    "text": "s0"
+   },
+   {
+    "anchor": "speedboat1",
+    "crafting": [
+     "immersivepetroleum:upgrade_tank"
+    ]
+   },
+   {
+    "text": "s1"
+   },
+   {
+    "anchor": "speedboat2",
+    "crafting": [
+     "immersivepetroleum:upgrade_rudders"
+    ]
+   },
+   {
+    "text": "s2"
+   },
+   {
+    "anchor": "speedboat3",
+    "crafting": [
+     "immersivepetroleum:upgrade_icebreaker"
+    ]
+   },
+   {
+    "text": "s3"
+   },
+   {
+    "anchor": "speedboat4",
+    "crafting": [
+     "immersivepetroleum:upgrade_reinforced_hull"
+    ]
+   },
+   {
+    "text": "s4"
+   },
+   {
+    "anchor": "speedboat5",
+    "crafting": [
+     "immersivepetroleum:upgrade_paddles"
+    ]
+   },
+   {
+    "text": "s5"
+   }
+  ]
+ },
+ {
+  "key": "materials",
+  "pages": [
+   {
+    "anchor": "asphalt0",
+    "crafting": [
+     "immersivepetroleum:asphalt"
+    ]
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ },
+ {
+  "key": "fluids",
+  "pages": [
+   {
+    "anchor": "crude",
+    "items": [
+     "immersivepetroleum:crudeoil_bucket"
+    ]
+   },
+   {
+    "text": "s0"
+   },
+   {
+    "anchor": "lubricant",
+    "items": [
+     "immersivepetroleum:lubricant_bucket"
+    ]
+   },
+   {
+    "text": "s1"
+   },
+   {
+    "anchor": "diesel",
+    "items": [
+     "immersivepetroleum:diesel_sulfur_bucket",
+     "immersivepetroleum:diesel_bucket"
+    ]
+   },
+   {
+    "text": "s2"
+   },
+   {
+    "anchor": "kerosene",
+    "items": [
+     "immersivepetroleum:kerosene_bucket"
+    ]
+   },
+   {
+    "text": "s3"
+   },
+   {
+    "anchor": "naphtha",
+    "items": [
+     "immersivepetroleum:naphtha_bucket"
+    ]
+   },
+   {
+    "text": "s4"
+   },
+   {
+    "anchor": "bitumen",
+    "items": [
+     "immersivepetroleum:bitumen"
+    ]
+   },
+   {
+    "text": "s5"
+   },
+   {
+    "anchor": "petroleum_gas",
+    "items": [
+     "immersivepetroleum:petroleum_gas_bucket"
+    ]
+   },
+   {
+    "text": "s6"
+   },
+   {
+    "anchor": "benzol",
+    "items": [
+     "immersivepetroleum:benzol_bucket"
+    ]
+   },
+   {
+    "text": "s7"
+   },
+   {
+    "anchor": "gasoline",
+    "items": [
+     "immersivepetroleum:gasoline_bucket",
+     "immersivepetroleum:benzol_bucket"
+    ]
+   },
+   {
+    "text": "s8"
+   },
+   {
+    "anchor": "napalm",
+    "items": [
+     "immersivepetroleum:napalm_bucket"
+    ]
+   },
+   {
+    "text": "s9"
+   },
+   {
+    "anchor": "paraffin",
+    "items": [
+     "immersivepetroleum:paraffin_wax",
+     "immersivepetroleum:paraffin_wax_block"
+    ]
+   },
+   {
+    "text": "s10"
+   },
+   {
+    "anchor": "petroleum_coke",
+    "items": [
+     "immersivepetroleum:petcoke",
+     "immersivepetroleum:petcoke_block"
+    ]
+   },
+   {
+    "text": "s11"
+   }
+  ]
+ },
+ {
+  "key": "molotov",
+  "pages": [
+   {
+    "anchor": "molotov",
+    "items": [
+     "immersivepetroleum:gasoline_bottle",
+     "immersivepetroleum:molotov"
+    ]
+   },
+   {
+    "text": "s0"
+   }
+  ]
+ }
+]

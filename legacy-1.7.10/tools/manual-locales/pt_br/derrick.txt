@@ -1,0 +1,19 @@
+Derrick
+Pesadelo da segurança do trabalho
+<&derrick0>
+A Derrick cria cabeças de poço perfurando tubos reforçados até os estratos porosos que contêm <link;immersivepetroleum:reservoir;reservatórios de fluido> abaixo da rocha-mãe.<np>
+A estrutura é montada como mostrado e formada usando o Martelo de Engenheiro no único bloco de engenharia leve.
+
+Os fluidos entram pela porta de fluido azul e saem pela única porta de saída laranja. Os tubos de perfuração devem ser colocados à mão.
+
+Um sinal de redstone no painel de controle interrompe a perfuração; isso pode ser invertido com a Chave de Fenda de Engenheiro.<np>
+A perfuração acontece em duas etapas e não pode ocorrer abaixo do nível da água, pois a água inundaria o furo recém-aberto e erodiria as paredes.
+
+A primeira é a fase de perfuração reforçada: a torre perfura acima da rocha-mãe e precisa reforçar os tubos colocados com <link;concrete;Concreto Líquido;liquid> para estabilizá-los, assentando tubos de poço. Se quebrados, esses tubos precisam ser perfurados de novo.<np>
+Quando a torre atinge a rocha-mãe, começa a segunda fase e o reforço de concreto é trocado por água de resfriamento. A torre passa a perfurar a rocha-mãe até um ou mais alvos, que podem ser definidos na sua interface, consumindo água e tubos para isso.
+
+Quando o poço fica pronto, a cabeça de poço é aberta e o equipamento de perfuração é expulso do poço pela pressão do fluido vindo de baixo.
+
+A pressão positiva do poço empurra o fluido até a superfície, para o tanque da torre e daí para armazenamento externo como o <link;immersivepetroleum:oiltank;Tanque de Petróleo>. Se o tanque da torre estiver cheio e sem saída, a válvula de alívio estoura e o petróleo jorra pelo topo da torre e é desperdiçado.
+
+Quando a pressão positiva do reservatório chega a zero, a torre não é mais necessária e a extração pode passar para uma <link;immersivepetroleum:pumpjack;Pumpjack>.
