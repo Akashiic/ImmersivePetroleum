@@ -49,7 +49,7 @@ public final class PetroleumRefineryTransformer implements IClassTransformer {
       MethodNode init = method(type, "<init>", "()V");
       MethodNode read = method(type, "readCustomNBT", "(Lnet/minecraft/nbt/NBTTagCompound;Z)V");
       MethodNode recipe = method(type, "getRecipe", "(Z)Lblusunrize/immersiveengineering/api/energy/DieselHandler$RefineryRecipe;");
-      MethodNode update = methodOneOf(type, "()V", "updateEntity", "updateEntity");
+      MethodNode update = methodOneOf(type, "()V", "updateEntity", "func_145845_h");
       patchArraySize(init);
       patchReadSize(read);
       patchRecipeLookup(recipe);
@@ -266,7 +266,7 @@ public final class PetroleumRefineryTransformer implements IClassTransformer {
          if (n instanceof MethodInsnNode) {
             MethodInsnNode call = (MethodInsnNode)n;
             if (call.getOpcode() == 182 && owner.equals(call.owner) && desc.equals(call.desc)) {
-               require("addSlotToContainer".equals(call.name) || "addSlotToContainer".equals(call.name), "refinery slot method name=" + call.name);
+               require("addSlotToContainer".equals(call.name) || "func_75146_a".equals(call.name), "refinery slot method name=" + call.name);
                if (found == null) {
                   found = call.name;
                } else {

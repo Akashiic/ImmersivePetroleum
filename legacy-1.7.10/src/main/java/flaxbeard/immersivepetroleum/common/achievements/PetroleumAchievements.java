@@ -3,10 +3,12 @@ package flaxbeard.immersivepetroleum.common.achievements;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -65,6 +67,9 @@ public final class PetroleumAchievements {
    }
 
    private static void grant(EntityPlayer player, Achievement achievement) {
+      if (player instanceof EntityPlayerMP && ((EntityPlayerMP)player).func_147099_x().hasAchievementUnlocked(achievement)) {
+         return;
+      }
       if (achievement.parentAchievement != null) {
          grant(player, achievement.parentAchievement);
       }
@@ -73,15 +78,37 @@ public final class PetroleumAchievements {
 
    @SubscribeEvent
    public void onPickup(PlayerEvent.ItemPickupEvent event) {
-      ItemStack stack = event.pickedUp == null ? null : event.pickedUp.getEntityItem();
-      String name = stack == null ? null : GameRegistry.findUniqueIdentifierFor(stack.getItem()) == null ? null
-         : GameRegistry.findUniqueIdentifierFor(stack.getItem()).toString();
+      grantFor(event.player, event.pickedUp == null ? null : event.pickedUp.getEntityItem());
+   }
+
+   /**
+    * Upstream uses an inventory_changed trigger. Reports from the Seismic Survey and products
+    * taken out of a machine or chest never fire a pickup event, so also look at the inventory
+    * once a second.
+    */
+   @SubscribeEvent
+   public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+      if (event.phase != TickEvent.Phase.END || event.player == null || event.player.worldObj == null
+         || event.player.worldObj.isRemote || event.player.ticksExisted % 20 != 0) {
+         return;
+      }
+      for (ItemStack stack : event.player.inventory.mainInventory) {
+         grantFor(event.player, stack);
+      }
+   }
+
+   private static void grantFor(EntityPlayer player, ItemStack stack) {
+      if (stack == null || stack.getItem() == null) {
+         return;
+      }
+      GameRegistry.UniqueIdentifier id = GameRegistry.findUniqueIdentifierFor(stack.getItem());
+      String name = id == null ? null : id.toString();
       if ("immersivepetroleum:bitumen".equals(name)) {
-         grant(event.player, "bitumen");
+         grant(player, "bitumen");
       } else if ("immersivepetroleum:petcoke".equals(name)) {
-         grant(event.player, "petcoke");
+         grant(player, "petcoke");
       } else if ("immersivepetroleum:survey_result".equals(name)) {
-         grant(event.player, "root");
+         grant(player, "root");
       }
    }
 

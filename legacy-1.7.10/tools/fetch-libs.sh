@@ -13,8 +13,8 @@ unzip -o -q -j "$ZIP" \
   '.minecraft/mods/ImmersiveEngineering-auto-workbench-test-1-r3.jar' \
   '.minecraft/mods/NotEnoughItems-2.9.17-GTNH.jar' \
   '.minecraft/mods/CodeChickenCore-1.5.2.jar' \
-  '.minecraft/mods/CoFHCore-[[]1.7.10[]]3.1.4-329.jar' \
-  '.minecraft/mods/CoFHLib-[[]1.7.10[]]1.2.1-185.jar' \
+  '.minecraft/mods/CoFHCore-*3.1.4-329.jar' \
+  '.minecraft/mods/CoFHLib-*1.2.1-185.jar' \
   '.minecraft/mods/CraftTweaker-5ea8b73.jar' -d build/pack
 cp build/pack/ImmersiveEngineering-auto-workbench-test-1-r3.jar build/pack/NotEnoughItems-2.9.17-GTNH.jar \
    build/pack/CodeChickenCore-1.5.2.jar build/pack/CraftTweaker-5ea8b73.jar libs/
