@@ -37,8 +37,8 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public final class PetroleumRecipeHandler extends TemplateRecipeHandler {
    private static final Gui PAINTER = new Gui();
-   private static final Field LEFT = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiLeft", "guiLeft"});
-   private static final Field TOP = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiTop", "guiTop"});
+   private static final Field LEFT = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiLeft", "field_147003_i"});
+   private static final Field TOP = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiTop", "field_147009_r"});
    private final PetroleumRecipeView.Family family;
    private long revision = -1L;
    private String queryFluid;

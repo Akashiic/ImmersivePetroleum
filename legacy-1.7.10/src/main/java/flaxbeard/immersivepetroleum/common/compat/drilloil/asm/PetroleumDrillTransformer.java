@@ -43,7 +43,7 @@ public final class PetroleumDrillTransformer implements IClassTransformer {
                   if ("blusunrize/immersiveengineering/api/tool/IDrillHead".equals(call.owner)
                      && "damageHead".equals(call.name)
                      && "(Lnet/minecraft/item/ItemStack;I)V".equals(call.desc)) {
-                     if (!"onBlockDestroyed".equals(method.name) && !"onBlockDestroyed".equals(method.name)
+                     if (!"onBlockDestroyed".equals(method.name) && !"func_150894_a".equals(method.name)
                         || !"(Lnet/minecraft/item/ItemStack;Lnet/minecraft/world/World;Lnet/minecraft/block/Block;IIILnet/minecraft/entity/EntityLivingBase;)Z"
                            .equals(method.desc)
                         || call.getOpcode() != 185

@@ -96,8 +96,8 @@ public final class PetroleumNEIInteractionProbe {
          field.setAccessible(true);
          PetroleumRecipeLayout.Cell cell = ((PetroleumRecipeLayout)field.get(card)).outputs.fluid(0);
          Point origin = gui.getRecipePosition(0);
-         int x = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiLeft", "guiLeft"}).getInt(gui) + origin.x + cell.x + 17;
-         int y = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiTop", "guiTop"}).getInt(gui) + origin.y + cell.y + 10;
+         int x = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiLeft", "field_147003_i"}).getInt(gui) + origin.x + cell.x + 17;
+         int y = ReflectionHelper.findField(GuiContainer.class, new String[]{"guiTop", "field_147009_r"}).getInt(gui) + origin.y + cell.y + 10;
          Mouse.setCursorPosition(x * mc.displayWidth / gui.width, (gui.height - 1 - y) * mc.displayHeight / gui.height);
       } catch (ReflectiveOperationException var9) {
          throw new IllegalStateException("NEI interaction fixture coordinates inaccessible", var9);
