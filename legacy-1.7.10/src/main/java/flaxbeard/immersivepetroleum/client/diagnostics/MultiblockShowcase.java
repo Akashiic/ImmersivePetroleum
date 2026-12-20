@@ -184,6 +184,23 @@ public final class MultiblockShowcase {
                mc.effectRenderer.addEffect(new flaxbeard.immersivepetroleum.client.flarestack.FlareFireParticle(
                   mc.theWorld, BASE_X + 0.5 + (mc.theWorld.rand.nextDouble() - 0.5) * 0.4375, BASE_Y + 1.875, BASE_Z + 0.5 + (mc.theWorld.rand.nextDouble() - 0.5) * 0.4375, 0.125));
             }
+            if (shot.gui && this.wait == 35 && mc.currentScreen instanceof flaxbeard.immersivepetroleum.client.gui.GuiDerrick
+               && Boolean.getBoolean("immersivepetroleum.showcaseDerrickEditor")) {
+               // Open the route editor for the screenshot (dev-only, MCP names).
+               try {
+                  java.lang.reflect.Field f = net.minecraft.client.gui.GuiScreen.class.getDeclaredField("buttonList");
+                  f.setAccessible(true);
+                  java.lang.reflect.Method m = net.minecraft.client.gui.GuiScreen.class.getDeclaredMethod("actionPerformed", net.minecraft.client.gui.GuiButton.class);
+                  m.setAccessible(true);
+                  for (Object raw : new ArrayList<Object>((List<?>)f.get(mc.currentScreen))) {
+                     if (((net.minecraft.client.gui.GuiButton)raw).id == 10) {
+                        m.invoke(mc.currentScreen, raw);
+                     }
+                  }
+               } catch (ReflectiveOperationException e) {
+                  ImmersivePetroleum.logger.warn("IP_SHOWCASE derrick editor", e);
+               }
+            }
             if (shot.gui && this.wait == 15) {
                this.requestGui = true;
             }
