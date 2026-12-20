@@ -4,6 +4,7 @@ import cpw.mods.fml.common.network.IGuiHandler;
 import flaxbeard.immersivepetroleum.common.gui.ContainerCokerUnit;
 import flaxbeard.immersivepetroleum.common.gui.ContainerDerrick;
 import flaxbeard.immersivepetroleum.common.gui.ContainerHydrotreater;
+import flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityCokerUnit;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityDerrick;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityHydrotreater;
@@ -37,7 +38,10 @@ public class CommonProxy implements IGuiHandler {
    }
 
    public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
-      if (id == 2) {
+      if (id == 3) {
+         TileEntityDistillationTower machine = this.findDistillationTower(player, world, x, y, z);
+         return machine == null ? null : new flaxbeard.immersivepetroleum.common.gui.ContainerDistillationTower(player, machine);
+      } else if (id == 2) {
          TileEntityCokerUnit machine = this.findCokerUnit(player, world, x, y, z);
          return machine == null ? null : new ContainerCokerUnit(player.inventory, machine);
       } else if (id == 1) {
@@ -49,6 +53,17 @@ public class CommonProxy implements IGuiHandler {
          TileEntityDerrick master = this.findDerrick(player, world, x, y, z);
          return master == null ? null : new ContainerDerrick(player.inventory, master);
       }
+   }
+
+   protected TileEntityDistillationTower findDistillationTower(EntityPlayer player, World world, int x, int y, int z) {
+      if (world != null && player != null && player.worldObj == world && world.blockExists(x, y, z)) {
+         TileEntity raw = world.getTileEntity(x, y, z);
+         if (raw instanceof TileEntityDistillationTower) {
+            TileEntityDistillationTower master = ((TileEntityDistillationTower)raw).master();
+            return master != null && master.isUseableByPlayer(player) ? master : null;
+         }
+      }
+      return null;
    }
 
    protected TileEntityHydrotreater findHydrotreater(EntityPlayer player, World world, int x, int y, int z) {

@@ -26,6 +26,10 @@ public final class EntityMotorboatSeat extends Entity {
       this.setPosition(host.posX, host.posY, host.posZ);
    }
 
+   EntityMotorboat host() {
+      return this.host;
+   }
+
    UUID hostUuid() {
       return this.hostUuid;
    }

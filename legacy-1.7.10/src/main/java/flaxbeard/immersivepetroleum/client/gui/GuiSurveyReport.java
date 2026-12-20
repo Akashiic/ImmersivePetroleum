@@ -3,10 +3,13 @@ package flaxbeard.immersivepetroleum.client.gui;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import flaxbeard.immersivepetroleum.common.survey.SurveyReport;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
@@ -16,6 +19,9 @@ import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
 public final class GuiSurveyReport extends GuiScreen {
+   private static final ResourceLocation OVERLAY_TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/seismicsurvey_overlay.png");
+   private static final ResourceLocation FRAME_TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/seismicsurvey_gui.png");
+   private static final int FRAME = 154;
    private static DynamicTexture sharedPixels;
    private static ResourceLocation sharedTexture;
    private final SurveyReport report;
@@ -37,10 +43,10 @@ public final class GuiSurveyReport extends GuiScreen {
    }
 
    public void initGui() {
-      int scale = Math.max(1, Math.min(4, Math.min((this.width - 188) / 65, (this.height - 76) / 65)));
-      this.mapSize = this.report.isMap() ? 65 * scale : 0;
-      this.panelWidth = this.report.isMap() ? this.mapSize + 176 : Math.min(340, this.width - 16);
-      this.panelHeight = this.report.isMap() ? this.mapSize + 68 : 202;
+      // Map reports use the upstream 154x154 frame with the 65x65 scan at 2x.
+      this.mapSize = this.report.isMap() ? 130 : 0;
+      this.panelWidth = this.report.isMap() ? FRAME : Math.min(340, this.width - 16);
+      this.panelHeight = this.report.isMap() ? FRAME : 202;
       this.left = (this.width - this.panelWidth) / 2;
       this.top = (this.height - this.panelHeight) / 2;
       this.buttonList.clear();
@@ -53,10 +59,10 @@ public final class GuiSurveyReport extends GuiScreen {
          this.pixels = sharedPixels;
          this.texture = sharedTexture;
          this.updatePixels();
-         this.buttonList.add(new GuiButton(0, this.left + this.mapSize + 22, this.top + this.panelHeight - 31, 144, 20, tr("map_signal")));
+         this.buttonList.add(new GuiButton(0, this.left, this.top + FRAME + 4, FRAME, 20, tr(this.depositsOnly ? "map_deposits" : "map_signal")));
+      } else {
+         this.buttonList.add(new GuiButton(1, this.left + this.panelWidth - 24, this.top + 5, 18, 18, "X"));
       }
-
-      this.buttonList.add(new GuiButton(1, this.left + this.panelWidth - 24, this.top + 5, 18, 18, "X"));
    }
 
    private void updatePixels() {
@@ -64,10 +70,14 @@ public final class GuiSurveyReport extends GuiScreen {
 
       for (int i = 0; i < 4225; i++) {
          int value = this.report.intensity(i);
-         if (this.depositsOnly) {
-            data[i] = this.report.hasDeposit(i) ? -2709940 : -15258315;
+         // Greyscale seismic signal like upstream; the deposits view tints possible reservoirs amber.
+         int grey = value & 0xFF;
+         if (this.depositsOnly && this.report.hasDeposit(i)) {
+            data[i] = 0xFF000000 | 0xD6 << 16 | (0x8A + grey / 8) << 8 | 0x2C;
+         } else if (this.depositsOnly) {
+            data[i] = 0xFF000000 | (grey / 3) * 0x010101;
          } else {
-            data[i] = 0xFF000000 | 24 + value * 190 / 255 << 16 | 36 + value * 155 / 255 << 8 | 40 + value * 77 / 255;
+            data[i] = 0xFF000000 | grey * 0x010101;
          }
       }
 
@@ -86,44 +96,70 @@ public final class GuiSurveyReport extends GuiScreen {
 
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       this.drawDefaultBackground();
+      if (this.report.isMap()) {
+         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+         this.mc.getTextureManager().bindTexture(FRAME_TEXTURE);
+         this.drawTexturedModalRect(this.left, this.top, 0, 0, FRAME, FRAME);
+         super.drawScreen(mouseX, mouseY, partialTicks);
+         this.drawMap(mouseX, mouseY);
+         return;
+      }
       drawRect(this.left, this.top, this.left + this.panelWidth, this.top + this.panelHeight, -2173768);
       drawRect(this.left + 4, this.top + 4, this.left + this.panelWidth - 4, this.top + 30, -14270651);
-      this.fontRendererObj.drawString(tr(this.report.isMap() ? "map_title" : "detail_title"), this.left + 12, this.top + 13, 15721147);
-      if (this.report.isMap()) {
-         this.drawMap(mouseX, mouseY);
-      } else {
-         this.drawDetails();
-      }
-
+      this.fontRendererObj.drawString(tr("detail_title"), this.left + 12, this.top + 13, 15721147);
+      this.drawDetails();
       super.drawScreen(mouseX, mouseY, partialTicks);
    }
 
    private void drawMap(int mouseX, int mouseY) {
       int mx = this.left + 12;
-      int my = this.top + 42;
-      int side = this.left + this.mapSize + 23;
+      int my = this.top + 12;
       this.mc.getTextureManager().bindTexture(this.texture);
       GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
       GL11.glTexParameteri(3553, 10241, 9728);
       GL11.glTexParameteri(3553, 10240, 9728);
       func_146110_a(mx, my, 0.0F, 0.0F, this.mapSize, this.mapSize, this.mapSize, this.mapSize);
-      int centre = this.mapSize / 2;
-      drawRect(mx + centre - 3, my + centre, mx + centre + 4, my + centre + 1, -462373);
-      drawRect(mx + centre, my + centre - 3, mx + centre + 1, my + centre + 4, -462373);
-      this.fontRendererObj.drawString("N", mx + centre - 2, my - 10, 2506565);
-      this.fontRendererObj.drawString("S", mx + centre - 2, my + this.mapSize + 3, 2506565);
-      this.text(tr("origin"), side, this.top + 43);
-      this.text("X " + this.report.getX(), side, this.top + 57);
-      this.text("Z " + this.report.getZ(), side, this.top + 69);
-      this.text("DIM " + this.report.getDimension(), side, this.top + 81);
-      int cx = (mouseX - mx) * 65 / this.mapSize;
-      int cz = (mouseY - my) * 65 / this.mapSize;
+      // Upstream grid overlay over the scan.
+      this.mc.getTextureManager().bindTexture(OVERLAY_TEXTURE);
+      GL11.glEnable(GL11.GL_BLEND);
+      GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+      func_146110_a(mx, my, 0.0F, 0.0F, this.mapSize, this.mapSize, this.mapSize, this.mapSize);
+      GL11.glDisable(GL11.GL_BLEND);
+      List<String> tooltip = new ArrayList<>();
+      if (mouseX >= this.left + 70 && mouseX <= this.left + 83 && mouseY >= this.top + 4 && mouseY <= this.top + 10) {
+         tooltip.add(EnumChatFormatting.AQUA + StatCollector.translateToLocal("gui.immersivepetroleum.dirs.north"));
+      }
       if (mouseX >= mx && mouseX < mx + this.mapSize && mouseY >= my && mouseY < my + this.mapSize) {
-         this.text("X " + (this.report.getX() + cx - 32), side, this.top + 105);
-         this.text("Z " + (this.report.getZ() + cz - 32), side, this.top + 117);
-         this.fontRendererObj.drawSplitString(tr(this.report.hasDeposit(cz * 65 + cx) ? "deposit" : "noise"), side, this.top + 132, 140, 3229003);
+         int cx = (mouseX - mx) / 2;
+         int cz = (mouseY - my) / 2;
+         int index = cz * 65 + cx;
+         // Hollow box on the hovered sample, black on light pixels and white on dark ones.
+         int color = (this.report.intensity(index) & 0xFF) < 0x7F ? 0xFFFFFFFF : 0xFF000000;
+         int bx = mx + cx * 2;
+         int bz = my + cz * 2;
+         drawRect(bx - 1, bz - 1, bx + 3, bz, color);
+         drawRect(bx - 1, bz + 2, bx + 3, bz + 3, color);
+         drawRect(bx - 1, bz, bx, bz + 2, color);
+         drawRect(bx + 2, bz, bx + 3, bz + 2, color);
+         tooltip.add(StatCollector.translateToLocalFormatted("gui.immersivepetroleum.seismicsurvey.worldcoords", this.report.getX() + cx - 32, this.report.getZ() + cz - 32));
+         if (cx == 32 && cz == 32) {
+            tooltip.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("gui.immersivepetroleum.seismicsurvey.takenhere"));
+         }
+         if (this.report.hasDeposit(index)) {
+            tooltip.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("gui.immersivepetroleum.seismicsurvey.possibility"));
+         }
+      }
+      if (!tooltip.isEmpty()) {
+         this.func_146283_a(tooltip, mouseX, mouseY);
+      }
+   }
+
+   @Override
+   protected void keyTyped(char character, int keyCode) {
+      if (keyCode == this.mc.gameSettings.keyBindInventory.getKeyCode()) {
+         this.mc.displayGuiScreen(null);
       } else {
-         this.fontRendererObj.drawSplitString(tr("map_hint"), side, this.top + 105, 140, 3229003);
+         super.keyTyped(character, keyCode);
       }
    }
 

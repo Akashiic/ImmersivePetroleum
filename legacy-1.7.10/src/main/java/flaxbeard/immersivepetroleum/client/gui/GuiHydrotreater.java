@@ -6,91 +6,70 @@ import flaxbeard.immersivepetroleum.common.gui.ContainerHydrotreater;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
 
+/** Hydrotreater screen with the upstream layout: feed, water, product tanks and energy. */
 @SideOnly(Side.CLIENT)
 public final class GuiHydrotreater extends GuiContainer {
+   private static final ResourceLocation TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/hydrotreater.png");
+   private static final int CAPACITY = 12000;
+   private static final int MAX_ENERGY = 8000;
+   private static final int[] TANK_X = {9, 32, 90};
+   private static final int TANK_Y = 9;
+   private static final int ENERGY_X = 120;
+   private static final int ENERGY_Y = 10;
    private final ContainerHydrotreater container;
 
    public GuiHydrotreater(ContainerHydrotreater container) {
       super(container);
       this.container = container;
-      this.xSize = 218;
-      this.ySize = 138;
+      this.xSize = 140;
+      this.ySize = 69;
    }
 
+   @Override
    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
-      int x = this.guiLeft;
-      int y = this.guiTop;
-      drawRect(x, y, x + this.xSize, y + this.ySize, -15194835);
-      drawRect(x + 2, y + 2, x + this.xSize - 2, y + this.ySize - 2, -4405816);
-      drawRect(x + 2, y + 2, x + this.xSize - 2, y + 22, -14271157);
-
+      GuiParts.background(TEXTURE, this.guiLeft, this.guiTop, this.xSize, this.ySize);
       for (int i = 0; i < 3; i++) {
-         int left = x + 14 + i * 54;
-         int top = y + 39;
-         drawRect(left - 1, top - 1, left + 35, top + 55, -13482676);
-         drawRect(left, top, left + 34, top + 54, -15655646);
-         int height = (int)(54L * Math.max(0, Math.min(12000, this.container.amounts[i])) / 12000L);
-         int color = i == 0 ? -4752584 : (i == 1 ? -13008981 : -8937122);
-         drawRect(left, top + 54 - height, left + 34, top + 54, color);
-
-         for (int line = 1; line < 4; line++) {
-            drawRect(left, top + line * 13, left + 5, top + line * 13 + 1, -3286309);
-         }
+         GuiParts.tank(this.guiLeft + TANK_X[i], this.guiTop + TANK_Y, this.container.fluidIds[i], this.container.amounts[i], CAPACITY);
       }
-
-      drawRect(x + 181, y + 38, x + 201, y + 95, -13482676);
-      drawRect(x + 183, y + 40, x + 199, y + 93, -15655646);
-      int energy = (int)(53L * Math.max(0, Math.min(8000, this.container.energy)) / 8000L);
-      drawRect(x + 183, y + 93 - energy, x + 199, y + 93, -2455210);
-      drawRect(x + 14, y + 114, x + 204, y + 122, -12430501);
-      int progress = this.container.target <= 0 ? 0 : (int)Math.min(190L, 190L * Math.max(0, this.container.progress) / this.container.target);
-      drawRect(x + 14, y + 114, x + 14 + progress, y + 122, -11623526);
+      GuiParts.energy(this.guiLeft + ENERGY_X, this.guiTop + ENERGY_Y, this.container.energy, MAX_ENERGY);
    }
 
+   @Override
    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-      this.fontRendererObj.drawString(tr("title"), 9, 8, 16777215);
-      String[] labels = new String[]{tr("primary"), tr("secondary"), tr("output")};
-
-      for (int i = 0; i < 3; i++) {
-         this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(labels[i], 48), 10 + i * 54, 27, 2044732);
-         this.fontRendererObj.drawString(Integer.toString(this.container.amounts[i]), 12 + i * 54, 99, 2044732);
-      }
-
-      this.fontRendererObj.drawString("RF", 182, 27, 2044732);
-      this.fontRendererObj.drawString(Integer.toString(this.container.energy), 180, 99, 2044732);
-      String status = this.container.machine.isTransactionQuarantined()
-         ? tr("status.quarantined")
-         : (this.container.active == 1 ? tr("status.active") : tr("status.standby"));
-      this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(status, 190), 14, 126, 3163727);
    }
 
+   @Override
    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
       super.drawScreen(mouseX, mouseY, partialTicks);
-      int localX = mouseX - this.guiLeft;
-      int localY = mouseY - this.guiTop;
-      if (localY >= 38 && localY <= 95) {
-         List<String> tooltip = new ArrayList<>();
-
-         for (int i = 0; i < 3; i++) {
-            if (localX >= 13 + i * 54 && localX <= 49 + i * 54) {
-               Fluid fluid = FluidRegistry.getFluid(this.container.fluidIds[i]);
-               tooltip.add(fluid == null ? tr("empty") : new FluidStack(fluid, this.container.amounts[i]).getLocalizedName());
-               tooltip.add(this.container.amounts[i] + " / 12000 mB");
-            }
+      int x = this.guiLeft;
+      int y = this.guiTop;
+      List<String> tooltip = new ArrayList<>();
+      String[] names = {
+         EnumChatFormatting.AQUA + tr("primary"), EnumChatFormatting.AQUA + tr("secondary"), EnumChatFormatting.GOLD + tr("output")
+      };
+      for (int i = 0; i < 3; i++) {
+         if (GuiParts.inside(mouseX, mouseY, x + TANK_X[i], y + TANK_Y, GuiParts.TANK_W, GuiParts.TANK_H)) {
+            GuiParts.fluidTooltip(tooltip, names[i], this.container.fluidIds[i], this.container.amounts[i], CAPACITY);
          }
-
-         if (localX >= 181 && localX <= 201) {
-            tooltip.add(this.container.energy + " / 8000 RF");
+      }
+      if (GuiParts.inside(mouseX, mouseY, x + ENERGY_X, y + ENERGY_Y, GuiParts.ENERGY_W, GuiParts.ENERGY_H)) {
+         tooltip.add(this.container.energy + "/" + MAX_ENERGY + " RF");
+      }
+      // The arrow between the inputs and the product tank reports the machine state.
+      if (GuiParts.inside(mouseX, mouseY, x + 56, y + 24, 28, 22)) {
+         tooltip.add(this.container.machine.isTransactionQuarantined()
+            ? tr("status.quarantined")
+            : (this.container.active == 1 ? tr("status.active") : tr("status.standby")));
+         if (this.container.target > 0) {
+            tooltip.add(EnumChatFormatting.GRAY.toString() + (100L * Math.max(0, this.container.progress) / this.container.target) + "%");
          }
-
-         if (!tooltip.isEmpty()) {
-            this.drawHoveringText(tooltip, mouseX, mouseY, this.fontRendererObj);
-         }
+      }
+      if (!tooltip.isEmpty()) {
+         this.drawHoveringText(tooltip, mouseX, mouseY, this.fontRendererObj);
       }
    }
 

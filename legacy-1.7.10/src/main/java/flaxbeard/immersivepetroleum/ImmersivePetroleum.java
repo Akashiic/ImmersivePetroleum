@@ -142,6 +142,7 @@ public final class ImmersivePetroleum {
    public void postInit(FMLPostInitializationEvent event) {
       PetroleumRecipeCompatibility.register();
       PetroleumBucketDispensers.install();
+      flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.register();
       proxy.postInitClient();
    }
 

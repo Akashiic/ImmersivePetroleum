@@ -47,38 +47,15 @@ public final class GasGeneratorRenderer extends TileRenderImmersiveConnectable {
       }
    }
 
+   private static final net.minecraft.util.ResourceLocation TEXTURE = flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.texture("block/obj/generator.png");
+
+   /** Draws the original portable generator model; origin is the block's bottom centre, front to -Z. */
    public static void draw(boolean active, int brightness) {
       GL11.glDisable(2884);
-      IIcon icon = Blocks.iron_block.getIcon(0, 0);
-      Tessellator t = Tessellator.instance;
-      t.startDrawingQuads();
-      t.setBrightness(brightness);
-
-      for (double[] face : MESH) {
-         t.setColorOpaque_F((float)face[15], (float)face[16], (float)face[17]);
-         t.setNormal((float)face[12], (float)face[13], (float)face[14]);
-
-         for (int i = 0; i < 4; i++) {
-            t.addVertexWithUV(
-               face[i * 3],
-               face[i * 3 + 1],
-               face[i * 3 + 2],
-               i != 0 && i != 3 ? icon.getMaxU() : icon.getMinU(),
-               i < 2 ? icon.getMinV() : icon.getMaxV()
-            );
-         }
-      }
-
-      t.draw();
-      t.startDrawingQuads();
-      t.setBrightness(active ? 15728880 : brightness);
-      t.setColorOpaque_F(active ? 0.25F : 0.35F, active ? 1.0F : 0.15F, 0.15F);
-      t.setNormal(0.0F, 0.0F, -1.0F);
-      t.addVertexWithUV(0.19, 0.63, -0.456, icon.getMinU(), icon.getMinV());
-      t.addVertexWithUV(0.19, 0.69, -0.456, icon.getMinU(), icon.getMaxV());
-      t.addVertexWithUV(0.26, 0.69, -0.456, icon.getMaxU(), icon.getMaxV());
-      t.addVertexWithUV(0.26, 0.63, -0.456, icon.getMaxU(), icon.getMinV());
-      t.draw();
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      // Upstream blockstate turns the model 180 degrees for a north-facing generator.
+      flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.renderBlockModel("block/generator.obj", TEXTURE, -0.5, 0.0, -0.5, 180);
+      flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.bind(TextureMap.locationBlocksTexture);
    }
 
    private static double[][] mesh() {

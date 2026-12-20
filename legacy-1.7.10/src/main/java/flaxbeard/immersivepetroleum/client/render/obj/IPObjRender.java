@@ -97,4 +97,19 @@ public final class IPObjRender {
       GL11.glPopAttrib();
       GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
    }
+
+   /**
+    * Draws a one-block Wavefront model (0..1 block space, like upstream block models) at the current
+    * render origin, turned the way a blockstate "y" rotation of {@code blockstateY} degrees turns it.
+    * The caller wraps this in {@link #begin} / {@link #end}.
+    */
+   public static void renderBlockModel(String modelPath, ResourceLocation texture, double x, double y, double z, int blockstateY) {
+      GL11.glPushMatrix();
+      GL11.glTranslated(x + 0.5, y, z + 0.5);
+      GL11.glRotatef(-blockstateY, 0.0F, 1.0F, 0.0F);
+      GL11.glTranslated(-0.5, 0.0, -0.5);
+      bind(texture);
+      model(modelPath).renderAll();
+      GL11.glPopMatrix();
+   }
 }

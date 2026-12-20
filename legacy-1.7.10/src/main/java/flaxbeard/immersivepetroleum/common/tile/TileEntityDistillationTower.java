@@ -278,6 +278,15 @@ public final class TileEntityDistillationTower extends TileEntityMultiblockPart 
       return master == null ? "missing master" : master.quarantineReason;
    }
 
+   public boolean isUseableByPlayer(net.minecraft.entity.player.EntityPlayer player) {
+      TileEntityDistillationTower m = this.master();
+      if (m == null || player == null || player.worldObj != this.worldObj || player.isDead) {
+         return false;
+      }
+      // The server decides reach; the client opens whatever screen the server opened.
+      return this.worldObj.isRemote || m.formed && player.getDistanceSq(m.xCoord + 0.5, m.yCoord + 0.5, m.zCoord + 0.5) <= 64.0;
+   }
+
    public DistillationFluidState getFluidState() {
       TileEntityDistillationTower master = this.master();
       return master == null ? null : master.fluidState;
@@ -389,6 +398,32 @@ public final class TileEntityDistillationTower extends TileEntityMultiblockPart 
          this.active = next;
          this.markMasterDirtyAndSync();
       }
+   }
+
+   /** Fills the input tank from a bucket slot in the GUI. Returns the amount accepted. */
+   public int fillFromGui(String fluidName, int amount, boolean simulate) {
+      TileEntityDistillationTower master = this.master();
+      if (master == null || fluidName == null || !allowsResourceMutation(master)) {
+         return 0;
+      }
+      int accepted = master.fluidState.fillInput(fluidName, amount, simulate);
+      if (accepted > 0 && !simulate) {
+         master.markMasterDirtyAndSync();
+      }
+      return accepted;
+   }
+
+   /** Drains an output fluid into a container in the GUI. Returns the amount drained. */
+   public int drainFromGui(String fluidName, int amount, boolean simulate) {
+      TileEntityDistillationTower master = this.master();
+      if (master == null || fluidName == null || !allowsResourceMutation(master)) {
+         return 0;
+      }
+      int drained = master.fluidState.drainOutput(fluidName, amount, simulate);
+      if (drained > 0 && !simulate) {
+         master.markMasterDirtyAndSync();
+      }
+      return drained;
    }
 
    private void markMasterDirtyAndSync() {

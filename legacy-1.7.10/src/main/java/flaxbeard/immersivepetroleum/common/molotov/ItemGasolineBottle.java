@@ -23,7 +23,7 @@ public final class ItemGasolineBottle extends Item {
    public ItemGasolineBottle() {
       this.setMaxStackSize(16);
       this.setUnlocalizedName("immersivepetroleum.gasoline_bottle");
-      this.setTextureName("minecraft:potion_bottle_drinkable");
+      this.setTextureName("immersivepetroleum:gasoline_bottle");
       this.setCreativeTab(CreativeTabs.tabMisc);
    }
 

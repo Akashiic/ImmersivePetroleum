@@ -63,7 +63,7 @@ public final class ContainerDerrick extends Container {
             } while (this.gridSessionToken == 0L);
          }
 
-         this.addSlotToContainer(new Slot(machine, 0, 26, 42) {
+         this.addSlotToContainer(new Slot(machine, 0, 92, 55) {
             public boolean isItemValid(ItemStack stack) {
                return machine.isItemValidForSlot(0, stack);
             }
@@ -71,12 +71,12 @@ public final class ContainerDerrick extends Container {
 
          for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-               this.addSlotToContainer(new Slot(inventory, 9 + row * 9 + column, 8 + column * 18, 108 + row * 18));
+               this.addSlotToContainer(new Slot(inventory, 9 + row * 9 + column, 20 + column * 18, 82 + row * 18));
             }
          }
 
          for (int column = 0; column < 9; column++) {
-            this.addSlotToContainer(new Slot(inventory, column, 8 + column * 18, 166));
+            this.addSlotToContainer(new Slot(inventory, column, 20 + column * 18, 140));
          }
       }
    }
@@ -219,7 +219,8 @@ public final class ContainerDerrick extends Container {
          this.target = this.machine.getDrillingTarget();
          this.active = this.machine.isActive() ? 1 : 0;
          String fluid = this.machine.getTankFluidName();
-         this.fluidId = fluid == null ? -1 : FluidRegistry.getFluidID(fluid);
+         // getFluidID throws for an empty or unknown name, which crashed the server on an empty tank.
+         this.fluidId = flaxbeard.immersivepetroleum.common.fluids.FluidIds.of(fluid);
       }
    }
 

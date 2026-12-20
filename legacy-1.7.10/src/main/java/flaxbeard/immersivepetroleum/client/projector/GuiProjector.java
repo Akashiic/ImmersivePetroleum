@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import org.lwjgl.input.Mouse;
@@ -46,10 +47,10 @@ public final class GuiProjector extends GuiScreen {
    private int age;
 
    public void initGui() {
-      this.panelW = Math.min(420, this.width - 12);
-      this.panelH = Math.min(250, this.height - 12);
-      this.left = (this.width - this.panelW) / 2;
-      this.top = (this.height - this.panelH) / 2;
+      this.panelW = W;
+      this.panelH = H;
+      this.left = (this.width - W) / 2;
+      this.top = (this.height - H) / 2;
       ProjectorSettings settings = ItemProjector.settings(this.mc.thePlayer == null ? null : this.mc.thePlayer.getCurrentEquippedItem());
       if (settings == null) {
          this.mc.displayGuiScreen(null);
@@ -66,25 +67,74 @@ public final class GuiProjector extends GuiScreen {
          }
 
          this.all = ProjectorCatalog.all();
-         this.all.sort((a, b) -> a.id.compareToIgnoreCase(b.id));
-         this.search = new GuiTextField(this.fontRendererObj, this.left + 10, this.top + 31, 112, 16);
-         this.search.setMaxStringLength(64);
+         this.all.sort((a, b) -> displayName(a).compareToIgnoreCase(displayName(b)));
+         // Upstream layout: search in the notebook header, icon buttons in the middle column.
+         this.search = new GuiTextField(this.fontRendererObj, this.left + 25, this.top + 16, 60, 9);
+         this.search.setEnableBackgroundDrawing(false);
+         this.search.setTextColor(0xFFFFFF);
+         this.search.setMaxStringLength(50);
          this.search.setText(this.filter);
          this.buttonList.clear();
-         int right = this.left + 132;
-         int rw = this.panelW - 142;
-         this.buttonList.add(new GuiButton(1, this.left + 8, this.top + this.panelH - 25, 55, 18, tr("cancel")));
-         this.buttonList.add(new GuiButton(2, this.left + this.panelW - 83, this.top + this.panelH - 25, 75, 18, tr("confirm")));
-         this.buttonList.add(new GuiButton(3, right, this.top + this.panelH - 73, 28, 18, "<"));
-         this.buttonList.add(new GuiButton(4, right + 30, this.top + this.panelH - 73, 28, 18, ">"));
-         this.buttonList.add(new GuiButton(5, right + 62, this.top + this.panelH - 73, Math.max(50, rw - 62), 18, tr("mirror")));
-         this.buttonList.add(new GuiButton(6, right, this.top + this.panelH - 51, 25, 18, "-"));
-         this.buttonList.add(new GuiButton(7, right + rw - 25, this.top + this.panelH - 51, 25, 18, "+"));
-         this.buttonList.add(new GuiButton(8, right, this.top + 27, Math.max(60, rw / 2 - 2), 18, tr("model")));
-         this.buttonList.add(new GuiButton(9, right + rw / 2 + 2, this.top + 27, Math.max(60, rw / 2 - 2), 18, tr("materials")));
+         this.buttonList.add(new IconButton(2, this.left + 115, this.top + 10, 0, tr("confirm")));
+         this.buttonList.add(new IconButton(1, this.left + 115, this.top + 34, 10, tr("cancel")));
+         this.buttonList.add(new IconButton(5, this.left + 115, this.top + 58, 20, tr("mirror")));
+         this.buttonList.add(new IconButton(3, this.left + 115, this.top + 106, 30, tr("rotate_ccw")));
+         this.buttonList.add(new IconButton(4, this.left + 115, this.top + 130, 40, tr("rotate_cw")));
          this.rebuild();
          this.updateMaterials();
       }
+   }
+
+   private static final ResourceLocation TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/projector.png");
+   private static final int W = 256;
+   private static final int H = 166;
+   private static final int LIST_X = 15;
+   private static final int LIST_Y = 29;
+   private static final int LIST_H = 127;
+   private static final int ROW = 10;
+   private static final int VIEW_X = 134;
+   private static final int VIEW_Y = 18;
+   private static final int VIEW_W = 115;
+   private static final int VIEW_H = 139;
+
+   /** A 10x10 icon from the projector texture (row v=179), lit blue when hovered. */
+   private final class IconButton extends GuiButton {
+      private final int u;
+      private final String tip;
+
+      IconButton(int id, int x, int y, int u, String tip) {
+         super(id, x, y, 10, 10, "");
+         this.u = u;
+         this.tip = tip;
+      }
+
+      boolean hovered() {
+         return this.field_146123_n;
+      }
+
+      @Override
+      public void drawButton(net.minecraft.client.Minecraft mc, int mx, int my) {
+         if (!this.visible) {
+            return;
+         }
+         this.field_146123_n = mx >= this.xPosition && my >= this.yPosition && mx < this.xPosition + 10 && my < this.yPosition + 10;
+         if (this.field_146123_n && this.enabled) {
+            drawRect(this.xPosition, this.yPosition + 1, this.xPosition + 10, this.yPosition + 9, 0xAF7F7FFF);
+         }
+         GL11.glEnable(GL11.GL_BLEND);
+         GL11.glColor4f(1F, 1F, 1F, this.enabled ? 1F : 0.35F);
+         mc.getTextureManager().bindTexture(TEXTURE);
+         int v = this.id == 5 && GuiProjector.this.mirror ? 189 : 179;
+         GuiProjector.this.drawTexturedModalRect(this.xPosition, this.yPosition, this.u, v, 10, 10);
+         GL11.glColor4f(1F, 1F, 1F, 1F);
+      }
+   }
+
+   /** "IP:DistillationTower" -> "Distillation Tower", the readable name shown in the list. */
+   static String displayName(ProjectorTemplate template) {
+      String id = template.id;
+      String base = id.substring(id.indexOf(':') + 1);
+      return base.replaceAll("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ").replace('_', ' ');
    }
 
    private static String tr(String key) {
@@ -97,7 +147,7 @@ public final class GuiProjector extends GuiScreen {
       String lower = this.filter.toLowerCase(Locale.ROOT);
 
       for (ProjectorTemplate template : this.all) {
-         if (template.id.toLowerCase(Locale.ROOT).contains(lower)) {
+         if (template.id.toLowerCase(Locale.ROOT).contains(lower) || displayName(template).toLowerCase(Locale.ROOT).contains(lower)) {
             this.visible.add(template);
          }
       }
@@ -106,7 +156,7 @@ public final class GuiProjector extends GuiScreen {
    }
 
    private int rows() {
-      return Math.max(1, (this.panelH - 84) / 17);
+      return LIST_H / ROW;
    }
 
    private void updateMaterials() {
@@ -159,7 +209,7 @@ public final class GuiProjector extends GuiScreen {
 
          for (Object raw : this.buttonList) {
             GuiButton button = (GuiButton)raw;
-            if (button.id != 1 && button.id != 8 && button.id != 9) {
+            if (button.id != 1) {
                button.enabled = this.selected != null;
             }
          }
@@ -170,73 +220,92 @@ public final class GuiProjector extends GuiScreen {
 
    public void drawScreen(int mx, int my, float partial) {
       this.drawDefaultBackground();
-      drawRect(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -233168343);
-      drawRect(this.left, this.top, this.left + this.panelW, this.top + 23, -14468026);
-      drawRect(this.left + 127, this.top + 27, this.left + 128, this.top + this.panelH - 31, -12955560);
-      this.drawString(this.fontRendererObj, tr("title"), this.left + 10, this.top + 8, 11136247);
-      String count = this.all.size() + " " + tr("structures");
-      this.drawString(this.fontRendererObj, count, this.left + this.panelW - this.fontRendererObj.getStringWidth(count) - 10, this.top + 8, 10861248);
+      GL11.glColor4f(1F, 1F, 1F, 1F);
+      this.mc.getTextureManager().bindTexture(TEXTURE);
+      if (this.selected != null) {
+         // Name tab above the screen, as upstream.
+         this.drawTexturedModalRect(this.left + 28, this.top - 15, 0, 166, 200, 13);
+         String name = this.fontRendererObj.trimStringToWidth(displayName(this.selected), 190);
+         this.fontRendererObj.drawString(name, this.left + 128 - this.fontRendererObj.getStringWidth(name) / 2, this.top - 12, 0x3F3F3F);
+         GL11.glColor4f(1F, 1F, 1F, 1F);
+         this.mc.getTextureManager().bindTexture(TEXTURE);
+      }
+      this.drawTexturedModalRect(this.left, this.top, 0, 0, W, H);
       this.search.drawTextBox();
+      if (this.search.getText().isEmpty() && !this.search.isFocused()) {
+         this.fontRendererObj.drawString(tr("search"), this.left + 25, this.top + 16, 0x8080A0);
+      }
 
+      List<String> tooltip = new ArrayList<>();
       for (int row = 0; row < this.rows() && this.scroll + row < this.visible.size(); row++) {
          ProjectorTemplate template = this.visible.get(this.scroll + row);
-         int y = this.top + 52 + row * 17;
+         int y = this.top + LIST_Y + row * ROW;
+         boolean hover = mx >= this.left + LIST_X && mx < this.left + LIST_X + 89 && my >= y && my < y + ROW;
          if (template == this.selected) {
-            drawRect(this.left + 8, y - 2, this.left + 123, y + 14, -13544349);
+            drawRect(this.left + LIST_X, y, this.left + LIST_X + 89, y + ROW, 0x407F7FFF);
          }
-
-         this.drawString(
-            this.fontRendererObj, this.fontRendererObj.trimStringToWidth(template.id, 108), this.left + 11, y + 2, template == this.selected ? 15138047 : 11254723
+         this.fontRendererObj.drawString(
+            this.fontRendererObj.trimStringToWidth(displayName(template), 87), this.left + LIST_X + 1, y + 1, hover ? 0x7F7FFF : (template == this.selected ? 0x3F3FBF : 0)
          );
       }
 
-      int right = this.left + 132;
-      int rw = this.panelW - 142;
+      // Facing letter between the mirror and rotate buttons.
+      String dir = "SWNE".substring(this.rotation & 3, (this.rotation & 3) + 1);
+      this.drawCenteredString(this.fontRendererObj, dir, this.left + 120, this.top + 83, 0xFFFFFF);
+      if (mx >= this.left + 115 && mx < this.left + 125 && my >= this.top + 82 && my < this.top + 92) {
+         tooltip.add(tr("rotation") + " " + this.rotation * 90 + "\u00b0" + (this.mirror ? " | " + tr("mirror") : ""));
+      }
+
+      int right = this.left + VIEW_X;
+      boolean header = mx >= right && mx < right + VIEW_W && my >= this.top + 6 && my < this.top + VIEW_Y;
+      this.drawCenteredString(this.fontRendererObj, tr(this.materials ? "materials" : "model"), right + VIEW_W / 2, this.top + 7, header ? 0xFFFF80 : 0xFFFFFF);
+      if (header) {
+         tooltip.add(tr(this.materials ? "show_model" : "show_materials"));
+      }
       if (this.selected != null) {
          if (this.materials) {
-            this.drawMaterials(right, rw);
+            this.drawMaterials(right, VIEW_W);
          } else {
-            this.drawPreview(right, rw, partial);
+            this.drawPreview(right, VIEW_W, partial);
          }
-
          String layerName = this.layer < 0 ? tr("auto") : tr("layer") + " " + (this.layer + 1) + "/" + this.selected.sizeY;
-         this.drawCenteredString(this.fontRendererObj, layerName, right + rw / 2, this.top + this.panelH - 46, 12245218);
+         this.drawCenteredString(this.fontRendererObj, layerName, right + VIEW_W / 2, this.top + VIEW_Y + VIEW_H - 11, 0xC0D8FF);
+         if (!this.materials && mx >= right && mx < right + VIEW_W && my >= this.top + VIEW_Y && my < this.top + VIEW_Y + VIEW_H) {
+            tooltip.add(tr("layer_hint"));
+         }
       } else {
-         this.drawCenteredString(this.fontRendererObj, tr("select"), right + rw / 2, this.top + 80, 10861248);
+         this.fontRendererObj.drawSplitString(tr("select"), right + 6, this.top + 70, VIEW_W - 12, 0xFFFFFF);
       }
 
       super.drawScreen(mx, my, partial);
+      for (Object raw : this.buttonList) {
+         if (raw instanceof IconButton && ((IconButton)raw).hovered()) {
+            tooltip.add(((IconButton)raw).tip);
+         }
+      }
+      if (!tooltip.isEmpty()) {
+         this.func_146283_a(tooltip, mx, my);
+      }
    }
 
    private void drawMaterials(int right, int rw) {
-      int max = Math.max(1, (this.panelH - 134) / 13);
+      int max = (VIEW_H - 16) / 11;
       this.materialScroll = Math.min(this.materialScroll, Math.max(0, this.totals.size() - max));
 
       for (int row = 0; row < max && this.materialScroll + row < this.totals.size(); row++) {
          int i = this.materialScroll + row;
          ItemStack item = this.totals.get(i);
-         int y = this.top + 51 + row * 13;
+         int y = this.top + VIEW_Y + 3 + row * 11;
          String quantity = this.inventory[i] + "/" + item.stackSize;
          int qw = this.fontRendererObj.getStringWidth(quantity);
-         this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(item.getDisplayName(), Math.max(16, rw - qw - 8)), right, y, 13951205);
-         this.drawString(this.fontRendererObj, quantity, right + rw - qw, y, this.inventory[i] >= item.stackSize ? 6807200 : 16761722);
-      }
-
-      if (this.totals.size() > max) {
-         this.drawString(
-            this.fontRendererObj,
-            this.materialScroll + 1 + "-" + Math.min(this.materialScroll + max, this.totals.size()) + " / " + this.totals.size() + " " + tr("scroll"),
-            right,
-            this.top + this.panelH - 89,
-            10729150
-         );
+         this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(item.getDisplayName(), Math.max(16, rw - qw - 10)), right + 3, y, 0xFFFFFF);
+         this.fontRendererObj.drawString(quantity, right + rw - qw - 3, y, this.inventory[i] >= item.stackSize ? 0x7FFF7F : 0xFFB070);
       }
    }
 
    private void drawPreview(int right, int rw, float partial) {
-      int py = this.top + 48;
-      int ph = Math.max(1, this.panelH - 125);
-      drawRect(right, py, right + rw, py + ph, -15656158);
+      int py = this.top + VIEW_Y;
+      int ph = VIEW_H - 12;
       GL11.glPushAttrib(549185);
       GL11.glPushMatrix();
 
@@ -252,21 +321,15 @@ public final class GuiProjector extends GuiScreen {
          double unit = Math.min((double)rw / (Math.max(this.selected.sizeX, this.selected.sizeZ) + 2), (double)ph / (this.selected.sizeY + 3));
          GL11.glTranslated(right + rw / 2.0, py + ph / 2.0, 120.0);
          GL11.glScaled(unit, -unit, unit);
-         GL11.glRotatef(22.0F, 1.0F, 0.0F, 0.0F);
-         GL11.glRotatef(35.0F + (this.age + partial) * 0.3F, 0.0F, 1.0F, 0.0F);
+         GL11.glRotatef(25.0F, 1.0F, 0.0F, 0.0F);
+         GL11.glRotatef(45.0F - (this.age + partial) * 1.5F, 0.0F, 1.0F, 0.0F);
          ProjectorRenderer.preview(this.selected, this.rotation, this.mirror, this.layer);
       } finally {
          GL11.glPopMatrix();
          GL11.glPopAttrib();
       }
 
-      this.drawString(
-         this.fontRendererObj,
-         this.selected.sizeX + " x " + this.selected.sizeY + " x " + this.selected.sizeZ + " | " + this.rotation * 90 + "°" + (this.mirror ? " M" : ""),
-         right + 4,
-         py + 4,
-         9750232
-      );
+      this.fontRendererObj.drawString(this.selected.sizeX + " x " + this.selected.sizeY + " x " + this.selected.sizeZ, right + 3, py + 3, 0xC0D8FF);
    }
 
    protected void keyTyped(char letter, int code) {
@@ -279,8 +342,12 @@ public final class GuiProjector extends GuiScreen {
 
    protected void mouseClicked(int mx, int my, int button) {
       this.search.mouseClicked(mx, my, button);
-      if (button == 0 && mx >= this.left + 8 && mx < this.left + 124 && my >= this.top + 52 && my < this.top + 52 + this.rows() * 17) {
-         int index = this.scroll + (my - this.top - 52) / 17;
+      if (button == 0 && mx >= this.left + VIEW_X && mx < this.left + VIEW_X + VIEW_W && my >= this.top + 6 && my < this.top + VIEW_Y) {
+         this.materials = !this.materials;
+         this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord.func_147674_a(new ResourceLocation("gui.button.press"), 1.0F));
+      }
+      if (button == 0 && mx >= this.left + LIST_X && mx < this.left + LIST_X + 89 && my >= this.top + LIST_Y && my < this.top + LIST_Y + this.rows() * ROW) {
+         int index = this.scroll + (my - this.top - LIST_Y) / ROW;
          if (index >= 0 && index < this.visible.size()) {
             this.selected = this.visible.get(index);
             this.layer = -1;
@@ -296,10 +363,13 @@ public final class GuiProjector extends GuiScreen {
       int wheel = Mouse.getEventDWheel();
       if (wheel != 0) {
          int mx = Mouse.getEventX() * this.width / this.mc.displayWidth;
-         if (this.materials && mx >= this.left + 132) {
-            this.materialScroll = Math.max(
-               0, Math.min(Math.max(0, this.totals.size() - Math.max(1, (this.panelH - 134) / 13)), this.materialScroll + (wheel > 0 ? -1 : 1))
-            );
+         if (mx >= this.left + VIEW_X) {
+            if (this.materials) {
+               this.materialScroll = Math.max(0, Math.min(Math.max(0, this.totals.size() - (VIEW_H - 16) / 11), this.materialScroll + (wheel > 0 ? -1 : 1)));
+            } else if (this.selected != null) {
+               // Wheel over the blueprint walks the layers: auto, 1..N.
+               this.layer = wheel > 0 ? (this.layer + 1 >= this.selected.sizeY ? -1 : this.layer + 1) : Math.max(-1, this.layer - 1);
+            }
          } else {
             this.scroll = Math.max(0, Math.min(Math.max(0, this.visible.size() - this.rows()), this.scroll + (wheel > 0 ? -1 : 1)));
          }

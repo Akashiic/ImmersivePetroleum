@@ -229,7 +229,7 @@ public final class TileEntityCokerUnit extends TileEntityMultiblockPart implemen
       } else if (id == 13) {
          return m.isTransactionQuarantined() ? 1 : 0;
       } else if (id >= 22 && id <= 25) {
-         int fluidId = FluidRegistry.getFluidID(id <= 23 ? m.state.inputFluidName() : m.state.outputFluidName());
+         int fluidId = flaxbeard.immersivepetroleum.common.fluids.FluidIds.of(id <= 23 ? m.state.inputFluidName() : m.state.outputFluidName());
          return id % 2 == 0 ? fluidId & 65535 : fluidId >>> 16;
       } else {
          return CokerGuiFields.value(m.state, id);

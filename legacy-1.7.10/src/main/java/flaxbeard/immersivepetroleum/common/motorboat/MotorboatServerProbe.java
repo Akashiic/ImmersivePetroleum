@@ -463,7 +463,26 @@ public final class MotorboatServerProbe {
       double offset = MotorboatPhysics.mountedOffset(true);
       require(hull.inLava() && Math.abs(hull.getMountedYOffset() - offset) < 1.0E-9, "lava mounted offset state");
       require(Math.abs(lavaRider.posY - (hull.posY + offset + lavaRider.getYOffset())) < 1.0E-6, "lava passenger position");
+      MotorboatFireGuard guard = new MotorboatFireGuard();
+      net.minecraftforge.event.entity.living.LivingAttackEvent lavaHit =
+         new net.minecraftforge.event.entity.living.LivingAttackEvent(lavaRider, DamageSource.lava, 4.0F);
+      guard.onAttack(lavaHit);
+      require(lavaHit.isCanceled(), "fireproof rider lava immunity");
+      lavaRider.setFire(5);
+      guard.onUpdate(new net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent(lavaRider));
+      require(!lavaRider.isBurning(), "fireproof rider extinguished");
       lavaRider.mountEntity(null);
+      lavaRider.setFire(5);
+      guard.onUpdate(new net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent(lavaRider));
+      lavaRider.setFire(5);
+      net.minecraftforge.event.entity.living.LivingAttackEvent dismountHit =
+         new net.minecraftforge.event.entity.living.LivingAttackEvent(lavaRider, DamageSource.onFire, 1.0F);
+      guard.onAttack(dismountHit);
+      require(dismountHit.isCanceled() && !lavaRider.isBurning(), "anti dismount fire grace");
+      net.minecraftforge.event.entity.living.LivingAttackEvent secondHit =
+         new net.minecraftforge.event.entity.living.LivingAttackEvent(lavaRider, DamageSource.lava, 4.0F);
+      guard.onAttack(secondHit);
+      require(!secondHit.isCanceled(), "anti dismount fire grace is one-shot");
       hull.setDead();
 
       for (int x = lavaMinX; x <= lavaMaxX; x++) {

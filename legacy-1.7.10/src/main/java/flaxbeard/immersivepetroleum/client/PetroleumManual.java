@@ -67,6 +67,10 @@ public final class PetroleumManual {
       }
 
       pages.add(new Text(manual, key + ".1"));
+      // Optional "Connections" page: where power, fluids, items and redstone go.
+      if (net.minecraft.util.StatCollector.canTranslate("ie.manual.entry." + key + ".2")) {
+         pages.add(new Text(manual, key + ".2"));
+      }
 
       for (String recipe : recipes) {
          Item item = GameRegistry.findItem("immersivepetroleum", recipe);

@@ -37,6 +37,9 @@ public final class TileRenderSeismicSurvey extends TileEntitySpecialRenderer {
       }
    }
 
+   private static final net.minecraft.util.ResourceLocation TEXTURE = flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.texture("block/obj/seismic_survey_tool.png");
+
+   /** Draws the original seismic survey tool model; origin is the bottom centre of the lower block. */
    public static void drawModel(float recoil, int light) {
       boolean cull = GL11.glIsEnabled(2884);
       GL11.glPushMatrix();
@@ -44,9 +47,10 @@ public final class TileRenderSeismicSurvey extends TileEntitySpecialRenderer {
       try {
          GL11.glDisable(2884);
          GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-         draw(BASE, light, Blocks.iron_block.getIcon(0, 0), 0.72F);
+         flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.renderBlockModel("block/seismic_survey_tool.obj", TEXTURE, -0.5, 0.0, -0.5, 0);
          GL11.glTranslated(0.0, -0.14 * Math.sin(recoil / 10.0 * Math.PI), 0.0);
-         draw(BARREL, light, Blocks.iron_block.getIcon(0, 0), 0.44F);
+         flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.renderBlockModel("block/seismic_survey_tool_barrel.obj", TEXTURE, -0.5, 0.0, -0.5, 0);
+         flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.bind(TextureMap.locationBlocksTexture);
       } finally {
          if (cull) {
             GL11.glEnable(2884);

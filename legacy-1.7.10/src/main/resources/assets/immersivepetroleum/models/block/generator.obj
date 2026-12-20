@@ -1,7 +1,7 @@
 # Original model Created by Flaxbeard. Converted to OBJ by TwistedGate.
 
 mtllib generator.mtl
-o Gas-Generator
+o Gas_Generator
 v 0.937500 0.687500 0.062500
 v 0.937500 0.937500 0.062500
 v 0.062500 0.687500 0.062500

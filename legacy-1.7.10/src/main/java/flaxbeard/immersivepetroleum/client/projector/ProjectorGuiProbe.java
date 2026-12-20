@@ -86,7 +86,7 @@ public final class ProjectorGuiProbe {
          Method rebuild = GuiProjector.class.getDeclaredMethod("rebuild");
          rebuild.setAccessible(true);
          rebuild.invoke(gui);
-         gui.mouseClicked(integer(gui, "left") + 12, integer(gui, "top") + 55, 0);
+         gui.mouseClicked(integer(gui, "left") + 17, integer(gui, "top") + 31, 0);
          ProjectorTemplate selected = (ProjectorTemplate)field(gui, "selected");
          require(selected != null && id.equals(selected.id), "search/selection did not choose exact template");
          int rotation = integer(gui, "rotation");

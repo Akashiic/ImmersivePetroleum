@@ -19,7 +19,13 @@ public final class PetroleumFluid extends Fluid {
       return this.spec;
    }
 
+   /** White once the upstream (pre-coloured) textures are loaded, so tinting renderers keep their colours. */
    public int getColor() {
+      return super.getStillIcon() != null ? 0xFFFFFF : this.spec.getFallbackTint();
+   }
+
+   /** Flat colour for places that draw a plain rectangle instead of the texture. */
+   public int getTint() {
       return this.spec.getFallbackTint();
    }
 

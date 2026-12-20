@@ -73,11 +73,12 @@ public final class DerrickGridClientProbe {
 
    private static void click(GuiDerrick gui, int x, int z) {
       try {
-         int left = integer(gui, "guiLeft");
-         int top = integer(gui, "guiTop");
+         // The route editor is its own upstream-sized panel centred on the screen.
+         int left = (integer(gui, "width") - GuiDerrick.EDIT_W) / 2;
+         int top = (integer(gui, "height") - GuiDerrick.EDIT_H) / 2;
          Method method = GuiDerrick.class.getDeclaredMethod("mouseClicked", int.class, int.class, int.class);
          method.setAccessible(true);
-         method.invoke(gui, left + 19 + x * 2 + 1, top + 24 + z * 2 + 1, 0);
+         method.invoke(gui, left + GuiDerrick.GRID_X + x * 2 + 1, top + GuiDerrick.GRID_Y + z * 2 + 1, 0);
       } catch (ReflectiveOperationException var6) {
          throw new IllegalStateException("Derrick grid click fixture", var6);
       }

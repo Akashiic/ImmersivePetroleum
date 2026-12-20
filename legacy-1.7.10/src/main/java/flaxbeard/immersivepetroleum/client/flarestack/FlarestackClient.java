@@ -171,7 +171,7 @@ public final class FlarestackClient {
       private long checkedAt = PetroleumSoundLifecycle.tickCount();
 
       Loop(TileEntityFlarestack tile) {
-         super(new ResourceLocation("minecraft", "fire.fire"));
+         super(new ResourceLocation("immersivepetroleum", "flarestack_fire"));
          this.owner = new PetroleumSoundLifecycle.Owner<>(tile);
          this.volume = 1.0F;
          this.field_147663_c = 0.75F;

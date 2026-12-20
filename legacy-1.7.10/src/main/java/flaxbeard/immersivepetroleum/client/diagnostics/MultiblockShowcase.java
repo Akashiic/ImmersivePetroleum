@@ -61,6 +61,7 @@ public final class MultiblockShowcase {
    private volatile String buildError;
    private volatile double[] bounds;
    private boolean worldRequested;
+   private volatile boolean requestGui;
    private int wait;
 
    private MultiblockShowcase(String filter) {
@@ -70,14 +71,18 @@ public final class MultiblockShowcase {
          new Machine("distillation", DistillationStructure.class, DistillationMaterials.class, MultiblockDistillationTower.INSTANCE),
          new Machine("coker", CokerStructure.class, CokerMaterials.class, MultiblockCokerUnit.INSTANCE),
          new Machine("hydrotreater", HydrotreaterStructure.class, HydrotreaterMaterials.class, MultiblockHydrotreater.INSTANCE),
-         new Machine("oiltank", OilTankStructure.class, OilTankMaterials.class, MultiblockOilTank.INSTANCE)
+         new Machine("oiltank", OilTankStructure.class, OilTankMaterials.class, MultiblockOilTank.INSTANCE),
+         new Machine("small", null, null, null)
       };
 
       for (Machine machine : machines) {
          if ("all".equals(filter) || ("," + filter + ",").contains("," + machine.name + ",")) {
             this.shots.add(new Shot(machine, ForgeDirection.NORTH, false));
-            this.shots.add(new Shot(machine, ForgeDirection.EAST, true));
-            if ("pumpjack".equals(machine.name)) {
+            this.shots.add(new Shot(machine, ForgeDirection.EAST, machine.structure != null));
+            if (guiId(machine.name) >= 0) {
+               this.shots.add(new Shot(machine, ForgeDirection.NORTH, false).withGui());
+            }
+            if ("pumpjack".equals(machine.name) || machine.structure == null) {
                this.shots.add(new Shot(machine, ForgeDirection.SOUTH, false));
                this.shots.add(new Shot(machine, ForgeDirection.WEST, false));
             }
@@ -112,6 +117,9 @@ public final class MultiblockShowcase {
          if (this.stage == 1) {
             this.bounds = shot.build(world);
             this.stage = 2;
+         } else if (this.stage == 2 && this.requestGui) {
+            this.requestGui = false;
+            shot.openGui(world, server);
          } else if (this.stage == 4) {
             shot.clear(world);
             this.stage = 5;
@@ -148,7 +156,8 @@ public final class MultiblockShowcase {
          return;
       }
 
-      if (mc.currentScreen != null) {
+      boolean guiShot = this.index < this.shots.size() && this.shots.get(this.index).gui && this.stage >= 2 && this.stage <= 3;
+      if (mc.currentScreen != null && !guiShot) {
          mc.displayGuiScreen(null);
       }
       mc.thePlayer.capabilities.isFlying = true;
@@ -167,15 +176,45 @@ public final class MultiblockShowcase {
                this.buildError = null;
             }
 
-            this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
+            if (!shot.gui) {
+               this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
+            }
+            if (shot.machine.name.equals("small") && this.wait % 2 == 0) {
+               // Flarestack flame particles (the fixture has no gas feed).
+               mc.effectRenderer.addEffect(new flaxbeard.immersivepetroleum.client.flarestack.FlareFireParticle(
+                  mc.theWorld, BASE_X + 0.5 + (mc.theWorld.rand.nextDouble() - 0.5) * 0.4375, BASE_Y + 1.875, BASE_Z + 0.5 + (mc.theWorld.rand.nextDouble() - 0.5) * 0.4375, 0.125));
+            }
+            if (shot.gui && this.wait == 35 && mc.currentScreen instanceof flaxbeard.immersivepetroleum.client.gui.GuiDerrick
+               && Boolean.getBoolean("immersivepetroleum.showcaseDerrickEditor")) {
+               // Open the route editor for the screenshot (dev-only, MCP names).
+               try {
+                  java.lang.reflect.Field f = net.minecraft.client.gui.GuiScreen.class.getDeclaredField("buttonList");
+                  f.setAccessible(true);
+                  java.lang.reflect.Method m = net.minecraft.client.gui.GuiScreen.class.getDeclaredMethod("actionPerformed", net.minecraft.client.gui.GuiButton.class);
+                  m.setAccessible(true);
+                  for (Object raw : new ArrayList<Object>((List<?>)f.get(mc.currentScreen))) {
+                     if (((net.minecraft.client.gui.GuiButton)raw).id == 10) {
+                        m.invoke(mc.currentScreen, raw);
+                     }
+                  }
+               } catch (ReflectiveOperationException e) {
+                  ImmersivePetroleum.logger.warn("IP_SHOWCASE derrick editor", e);
+               }
+            }
+            if (shot.gui && this.wait == 15) {
+               this.requestGui = true;
+            }
             if (++this.wait > 50) {
                this.wait = 0;
                this.stage = 3;
             }
             break;
          case 3:
-            this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
-            String file = "showcase-" + shot.name() + ".png";
+            if (!shot.gui) {
+               this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
+            }
+            ImmersivePetroleum.logger.info("IP_SHOWCASE_SCREEN {} player={},{},{}", new Object[]{mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName(), mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ});
+            String file = "showcase-" + shot.name() + (shot.gui ? "-gui" : "") + ".png";
             ScreenShotHelper.saveScreenshot(mc.mcDataDir, file, mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
             ImmersivePetroleum.logger.info("IP_SHOWCASE_SHOT {}", new Object[]{new File(new File(mc.mcDataDir, "screenshots"), file).getAbsolutePath()});
             this.stage = 4;
@@ -218,6 +257,17 @@ public final class MultiblockShowcase {
       mc.thePlayer.motionX = mc.thePlayer.motionY = mc.thePlayer.motionZ = 0.0;
    }
 
+   /** GUI id of a machine screen, or -1. */
+   static int guiId(String name) {
+      switch (name) {
+         case "derrick": return 0;
+         case "hydrotreater": return 1;
+         case "coker": return 2;
+         case "distillation": return 3;
+         default: return -1;
+      }
+   }
+
    private static final class Machine {
       final String name;
       final Class<?> structure;
@@ -237,6 +287,8 @@ public final class MultiblockShowcase {
       final ForgeDirection facing;
       final boolean mirrored;
       final List<int[]> placed = new ArrayList<>();
+      final List<net.minecraft.entity.Entity> frames = new ArrayList<>();
+      boolean gui;
 
       Shot(Machine machine, ForgeDirection facing, boolean mirrored) {
          this.machine = machine;
@@ -244,11 +296,19 @@ public final class MultiblockShowcase {
          this.mirrored = mirrored;
       }
 
+      Shot withGui() {
+         this.gui = true;
+         return this;
+      }
+
       String name() {
          return this.machine.name + "-" + this.facing.name().toLowerCase() + (this.mirrored ? "-mirrored" : "");
       }
 
       double[] build(WorldServer world) throws Exception {
+         if (this.machine.structure == null) {
+            return this.buildSmall(world);
+         }
          Class<?> s = this.machine.structure;
          Class<?> localPos = Class.forName(s.getName() + "$LocalPos");
          Method toWorld = s.getMethod("toWorld", int.class, int.class, int.class, ForgeDirection.class, boolean.class, localPos);
@@ -331,6 +391,93 @@ public final class MultiblockShowcase {
          return b;
       }
 
+      /** Fills the distillation tower, powers it, and opens the machine screen for the real player. */
+      void openGui(WorldServer world, MinecraftServer server) throws Exception {
+         Class<?> s = this.machine.structure;
+         Class<?> localPos = Class.forName(s.getName() + "$LocalPos");
+         Method toWorld = s.getMethod("toWorld", int.class, int.class, int.class, ForgeDirection.class, boolean.class, localPos);
+         Object master = s.getField("MASTER").get(null);
+         int baseY = BASE_Y + localPos.getField("y").getInt(master);
+         Object mw = toWorld.invoke(null, BASE_X, baseY, BASE_Z, this.facing, this.mirrored, master);
+         int mx = mw.getClass().getField("x").getInt(mw);
+         int my = mw.getClass().getField("y").getInt(mw);
+         int mz = mw.getClass().getField("z").getInt(mw);
+         net.minecraft.tileentity.TileEntity tile = world.getTileEntity(mx, my, mz);
+         if (tile instanceof flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower) {
+            flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower tower = (flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower)tile;
+            int filled = tower.getFluidState().fillInput("crudeoil", 12000, false);
+            tower.energyStorage.receiveEnergy(16000, false);
+            ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_FILL {}", new Object[]{filled});
+         }
+         net.minecraft.entity.player.EntityPlayerMP player = (net.minecraft.entity.player.EntityPlayerMP)server.getConfigurationManager().playerEntityList.get(0);
+         player.playerNetServerHandler.setPlayerLocation(mx + 3.5, my + 1, mz + 3.5, 0F, 0F);
+         ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_OPEN tile={} useable={}", new Object[]{tile,
+            tile instanceof flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower && ((flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower)tile).isUseableByPlayer(player)});
+         player.openGui(ImmersivePetroleum.instance, guiId(this.machine.name), world, mx, my, mz);
+         ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_CONTAINER {}", new Object[]{player.openContainer.getClass().getSimpleName()});
+      }
+
+      /** Places the single-block machines in a row with a fake player looking toward {@link #facing}. */
+      double[] buildSmall(WorldServer world) {
+         String[] items = {"flarestack", "gas_generator", "auto_lubricator", "seismic_survey"};
+         net.minecraftforge.common.util.FakePlayer player = FakePlayerFactory.getMinecraft(world);
+         float yaw = this.facing == ForgeDirection.SOUTH ? 0F : this.facing == ForgeDirection.WEST ? 90F : this.facing == ForgeDirection.NORTH ? 180F : 270F;
+         player.rotationYaw = yaw;
+         player.rotationYawHead = yaw;
+         player.rotationPitch = 0F;
+         int y = BASE_Y - 1;
+         for (int i = 0; i < items.length; i++) {
+            int x = BASE_X + i * 3;
+            int z = BASE_Z;
+            player.setPosition(x + 0.5 - 4 * this.facing.offsetX, BASE_Y, z + 0.5 - 4 * this.facing.offsetZ);
+            net.minecraft.item.Item item = cpw.mods.fml.common.registry.GameRegistry.findItem("immersivepetroleum", items[i]);
+            ItemStack held = item == null ? null : new ItemStack(item);
+            player.inventory.setInventorySlotContents(player.inventory.currentItem, held);
+            boolean ok = item != null && item.onItemUse(held, player, world, x, y, z, 1, 0.5F, 1.0F, 0.5F);
+            player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
+            ImmersivePetroleum.logger.info("IP_SHOWCASE_PLACE {} {} ok={}", new Object[]{this.name(), items[i], ok});
+            for (int dy = 0; dy < 3; dy++) {
+               this.placed.add(new int[]{x, BASE_Y + dy, z});
+            }
+         }
+         // Well pipes (intact over broken) and a seismic map in an item frame, to show their upstream looks.
+         int px = BASE_X + 3 * items.length;
+         net.minecraft.block.Block pipe = cpw.mods.fml.common.registry.GameRegistry.findBlock("immersivepetroleum", "well_pipe");
+         if (pipe != null) {
+            world.setBlock(px, BASE_Y, BASE_Z, pipe, 1, 2);
+            world.setBlock(px, BASE_Y + 1, BASE_Z, pipe, 0, 2);
+            this.placed.add(new int[]{px, BASE_Y, BASE_Z});
+            this.placed.add(new int[]{px, BASE_Y + 1, BASE_Z});
+         }
+         int fx = px + 2;
+         int fy = BASE_Y + 1;
+         world.setBlock(fx + this.facing.offsetX, fy, BASE_Z + this.facing.offsetZ, Blocks.stone, 0, 2);
+         this.placed.add(new int[]{fx + this.facing.offsetX, fy, BASE_Z + this.facing.offsetZ});
+         int dir = this.facing == ForgeDirection.SOUTH ? 2 : this.facing == ForgeDirection.WEST ? 3 : this.facing == ForgeDirection.NORTH ? 0 : 1;
+         net.minecraft.entity.item.EntityItemFrame frame = new net.minecraft.entity.item.EntityItemFrame(world, fx, fy, BASE_Z, dir);
+         byte[] scan = new byte[flaxbeard.immersivepetroleum.common.survey.SurveyReport.CELLS];
+         byte[] deposits = new byte[scan.length];
+         for (int i = 0; i < scan.length; i++) {
+            int cx = i % 65 - 32;
+            int cz = i / 65 - 32;
+            double r = Math.sqrt((cx - 8) * (cx - 8) + (cz + 5) * (cz + 5));
+            scan[i] = (byte)Math.max(30, Math.min(255, (int)(230 - r * 9 + (i * 7919 % 23))));
+            deposits[i] = (byte)(r < 10 ? 1 : 0);
+         }
+         flaxbeard.immersivepetroleum.common.survey.SurveyReport report = flaxbeard.immersivepetroleum.common.survey.SurveyReport.map(
+            fx, BASE_Z, 0, java.util.UUID.randomUUID(), scan, deposits);
+         net.minecraft.item.Item result = cpw.mods.fml.common.registry.GameRegistry.findItem("immersivepetroleum", "survey_result");
+         if (result != null) {
+            ItemStack stack = new ItemStack(result);
+            stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+            stack.getTagCompound().setTag(flaxbeard.immersivepetroleum.common.survey.SurveyReport.KEY, report.write());
+            frame.setDisplayedItem(stack);
+            world.spawnEntityInWorld(frame);
+            this.frames.add(frame);
+         }
+         return new double[]{BASE_X, BASE_Y, BASE_Z, fx, BASE_Y + 2, BASE_Z + 1};
+      }
+
       void clear(WorldServer world) {
          for (int[] p : this.placed) {
             world.removeTileEntity(p[0], p[1], p[2]);
@@ -338,6 +485,10 @@ public final class MultiblockShowcase {
          }
 
          this.placed.clear();
+         for (net.minecraft.entity.Entity frame : this.frames) {
+            frame.setDead();
+         }
+         this.frames.clear();
       }
    }
 }

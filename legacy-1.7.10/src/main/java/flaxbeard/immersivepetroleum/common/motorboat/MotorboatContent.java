@@ -42,6 +42,7 @@ public final class MotorboatContent {
          EntityRegistry.registerModEntity(EntityMotorboat.class, "Motorboat", 60, ImmersivePetroleum.instance, 160, 3, true);
          EntityRegistry.registerModEntity(EntityMotorboatSeat.class, "MotorboatSeat", 61, ImmersivePetroleum.instance, 160, 3, false);
          MotorboatNetwork.register();
+         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MotorboatFireGuard());
       }
    }
 

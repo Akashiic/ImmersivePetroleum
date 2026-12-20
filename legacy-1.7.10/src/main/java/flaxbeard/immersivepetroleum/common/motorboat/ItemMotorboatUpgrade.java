@@ -15,7 +15,7 @@ public final class ItemMotorboatUpgrade extends Item implements IUpgrade {
       this.upgrade = upgrade;
       this.setMaxStackSize(1);
       this.setUnlocalizedName("immersivepetroleum.motorboatUpgrade." + upgrade.id);
-      this.setTextureName("minecraft:" + (upgrade == MotorboatUpgrade.PADDLES ? "stick" : (upgrade == MotorboatUpgrade.TANK ? "bucket" : "iron_ingot")));
+      this.setTextureName("immersivepetroleum:upgrade_" + upgrade.id);
       this.setCreativeTab(ImmersiveEngineering.creativeTab);
    }
 

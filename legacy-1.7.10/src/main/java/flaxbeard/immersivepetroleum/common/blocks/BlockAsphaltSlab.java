@@ -15,7 +15,7 @@ public final class BlockAsphaltSlab extends BlockSlab {
    public BlockAsphaltSlab(boolean doubled) {
       super(doubled, Material.rock);
       this.setBlockName("immersivepetroleum.asphaltSlab");
-      this.setBlockTextureName("stone");
+      this.setBlockTextureName("immersivepetroleum:asphalt");
       this.setHardness(2.0F);
       this.setResistance(10.0F);
       this.setStepSound(soundTypeStone);

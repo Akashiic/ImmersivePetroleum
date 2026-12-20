@@ -19,6 +19,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.BlockFluidClassic;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -170,16 +171,20 @@ public final class BlockPetroleumFluid extends BlockFluidClassic {
 
    @SideOnly(Side.CLIENT)
    public IIcon getIcon(int side, int meta) {
-      return side != 0 && side != 1 ? FluidRegistry.WATER.getFlowingIcon() : FluidRegistry.WATER.getStillIcon();
+      Fluid fluid = this.getFluid();
+      IIcon still = fluid == null ? null : fluid.getStillIcon();
+      IIcon flow = fluid == null ? null : fluid.getFlowingIcon();
+      return side != 0 && side != 1 ? (flow != null ? flow : FluidRegistry.WATER.getFlowingIcon()) : (still != null ? still : FluidRegistry.WATER.getStillIcon());
    }
 
    @SideOnly(Side.CLIENT)
    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
-      return this.spec.getFallbackTint();
+      return this.getRenderColor(0);
    }
 
    @SideOnly(Side.CLIENT)
    public int getRenderColor(int meta) {
-      return this.spec.getFallbackTint();
+      Fluid fluid = this.getFluid();
+      return fluid == null ? this.spec.getFallbackTint() : fluid.getColor();
    }
 }

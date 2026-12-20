@@ -23,7 +23,7 @@ public final class ItemMolotov extends Item {
       this.lit = lit;
       this.setMaxStackSize(lit ? 1 : 64);
       this.setUnlocalizedName("immersivepetroleum." + (lit ? "molotov_lit" : "molotov"));
-      this.setTextureName("minecraft:potion_bottle_splash");
+      this.setTextureName("immersivepetroleum:" + (lit ? "molotov_lit" : "molotov"));
       this.setCreativeTab(CreativeTabs.tabCombat);
    }
 

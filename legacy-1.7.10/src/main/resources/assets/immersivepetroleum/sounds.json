@@ -1,0 +1,10 @@
+{
+  "projector": {
+    "category": "player",
+    "sounds": ["immersivepetroleum:projector"]
+  },
+  "flarestack_fire": {
+    "category": "player",
+    "sounds": ["immersivepetroleum:flarestack_fire"]
+  }
+}
