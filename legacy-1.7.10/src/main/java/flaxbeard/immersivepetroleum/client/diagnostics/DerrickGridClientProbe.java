@@ -73,8 +73,9 @@ public final class DerrickGridClientProbe {
 
    private static void click(GuiDerrick gui, int x, int z) {
       try {
-         int left = integer(gui, "guiLeft");
-         int top = integer(gui, "guiTop");
+         // The route editor is its own 176x190 panel centred on the screen.
+         int left = (integer(gui, "width") - 176) / 2;
+         int top = (integer(gui, "height") - 190) / 2;
          Method method = GuiDerrick.class.getDeclaredMethod("mouseClicked", int.class, int.class, int.class);
          method.setAccessible(true);
          method.invoke(gui, left + 19 + x * 2 + 1, top + 24 + z * 2 + 1, 0);
