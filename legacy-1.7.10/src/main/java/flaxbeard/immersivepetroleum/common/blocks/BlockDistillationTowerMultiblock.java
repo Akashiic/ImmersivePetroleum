@@ -35,6 +35,25 @@ public final class BlockDistillationTowerMultiblock extends BlockContainer {
       return false;
    }
 
+   @Override
+   public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
+      if (player == null || player.isSneaking()) {
+         return false;
+      }
+      TileEntity raw = world.getTileEntity(x, y, z);
+      if (!(raw instanceof TileEntityDistillationTower)) {
+         return false;
+      }
+      TileEntityDistillationTower master = ((TileEntityDistillationTower)raw).master();
+      if (master == null || !master.isUseableByPlayer(player)) {
+         return false;
+      }
+      if (!world.isRemote) {
+         player.openGui(flaxbeard.immersivepetroleum.ImmersivePetroleum.instance, 3, world, master.xCoord, master.yCoord, master.zCoord);
+      }
+      return true;
+   }
+
    public TileEntity createNewTileEntity(World world, int meta) {
       return new TileEntityDistillationTower();
    }

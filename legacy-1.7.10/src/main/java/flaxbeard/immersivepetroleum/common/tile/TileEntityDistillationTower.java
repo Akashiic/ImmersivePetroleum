@@ -278,6 +278,15 @@ public final class TileEntityDistillationTower extends TileEntityMultiblockPart 
       return master == null ? "missing master" : master.quarantineReason;
    }
 
+   public boolean isUseableByPlayer(net.minecraft.entity.player.EntityPlayer player) {
+      TileEntityDistillationTower m = this.master();
+      if (m == null || player == null || player.worldObj != this.worldObj || player.isDead) {
+         return false;
+      }
+      // The server decides reach; the client opens whatever screen the server opened.
+      return this.worldObj.isRemote || m.formed && player.getDistanceSq(m.xCoord + 0.5, m.yCoord + 0.5, m.zCoord + 0.5) <= 64.0;
+   }
+
    public DistillationFluidState getFluidState() {
       TileEntityDistillationTower master = this.master();
       return master == null ? null : master.fluidState;

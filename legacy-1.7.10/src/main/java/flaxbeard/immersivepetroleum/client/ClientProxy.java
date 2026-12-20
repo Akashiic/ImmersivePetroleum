@@ -60,7 +60,11 @@ public final class ClientProxy extends CommonProxy {
 
    @Override
    public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
-      if (id == 2) {
+      if (id == 3) {
+         flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower machine = this.findDistillationTower(player, world, x, y, z);
+         return machine == null ? null : new flaxbeard.immersivepetroleum.client.gui.GuiDistillationTower(
+            new flaxbeard.immersivepetroleum.common.gui.ContainerDistillationTower(player, machine));
+      } else if (id == 2) {
          TileEntityCokerUnit machine = this.findCokerUnit(player, world, x, y, z);
          return machine == null ? null : new GuiCokerUnit(player.inventory, machine);
       } else if (id == 1) {

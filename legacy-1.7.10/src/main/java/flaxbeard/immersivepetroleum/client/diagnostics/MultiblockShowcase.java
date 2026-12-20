@@ -61,6 +61,7 @@ public final class MultiblockShowcase {
    private volatile String buildError;
    private volatile double[] bounds;
    private boolean worldRequested;
+   private volatile boolean requestGui;
    private int wait;
 
    private MultiblockShowcase(String filter) {
@@ -78,6 +79,9 @@ public final class MultiblockShowcase {
          if ("all".equals(filter) || ("," + filter + ",").contains("," + machine.name + ",")) {
             this.shots.add(new Shot(machine, ForgeDirection.NORTH, false));
             this.shots.add(new Shot(machine, ForgeDirection.EAST, machine.structure != null));
+            if ("distillation".equals(machine.name)) {
+               this.shots.add(new Shot(machine, ForgeDirection.NORTH, false).withGui());
+            }
             if ("pumpjack".equals(machine.name) || machine.structure == null) {
                this.shots.add(new Shot(machine, ForgeDirection.SOUTH, false));
                this.shots.add(new Shot(machine, ForgeDirection.WEST, false));
@@ -113,6 +117,9 @@ public final class MultiblockShowcase {
          if (this.stage == 1) {
             this.bounds = shot.build(world);
             this.stage = 2;
+         } else if (this.stage == 2 && this.requestGui) {
+            this.requestGui = false;
+            shot.openGui(world, server);
          } else if (this.stage == 4) {
             shot.clear(world);
             this.stage = 5;
@@ -149,7 +156,8 @@ public final class MultiblockShowcase {
          return;
       }
 
-      if (mc.currentScreen != null) {
+      boolean guiShot = this.index < this.shots.size() && this.shots.get(this.index).gui && this.stage >= 2 && this.stage <= 3;
+      if (mc.currentScreen != null && !guiShot) {
          mc.displayGuiScreen(null);
       }
       mc.thePlayer.capabilities.isFlying = true;
@@ -168,15 +176,23 @@ public final class MultiblockShowcase {
                this.buildError = null;
             }
 
-            this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
+            if (!shot.gui) {
+               this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
+            }
+            if (shot.gui && this.wait == 15) {
+               this.requestGui = true;
+            }
             if (++this.wait > 50) {
                this.wait = 0;
                this.stage = 3;
             }
             break;
          case 3:
-            this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
-            String file = "showcase-" + shot.name() + ".png";
+            if (!shot.gui) {
+               this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
+            }
+            ImmersivePetroleum.logger.info("IP_SHOWCASE_SCREEN {} player={},{},{}", new Object[]{mc.currentScreen == null ? "none" : mc.currentScreen.getClass().getSimpleName(), mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ});
+            String file = "showcase-" + shot.name() + (shot.gui ? "-gui" : "") + ".png";
             ScreenShotHelper.saveScreenshot(mc.mcDataDir, file, mc.displayWidth, mc.displayHeight, mc.getFramebuffer());
             ImmersivePetroleum.logger.info("IP_SHOWCASE_SHOT {}", new Object[]{new File(new File(mc.mcDataDir, "screenshots"), file).getAbsolutePath()});
             this.stage = 4;
@@ -238,11 +254,17 @@ public final class MultiblockShowcase {
       final ForgeDirection facing;
       final boolean mirrored;
       final List<int[]> placed = new ArrayList<>();
+      boolean gui;
 
       Shot(Machine machine, ForgeDirection facing, boolean mirrored) {
          this.machine = machine;
          this.facing = facing;
          this.mirrored = mirrored;
+      }
+
+      Shot withGui() {
+         this.gui = true;
+         return this;
       }
 
       String name() {
@@ -333,6 +355,32 @@ public final class MultiblockShowcase {
          }
 
          return b;
+      }
+
+      /** Fills the distillation tower, powers it and opens its screen for the real player. */
+      void openGui(WorldServer world, MinecraftServer server) throws Exception {
+         Class<?> s = this.machine.structure;
+         Class<?> localPos = Class.forName(s.getName() + "$LocalPos");
+         Method toWorld = s.getMethod("toWorld", int.class, int.class, int.class, ForgeDirection.class, boolean.class, localPos);
+         Object master = s.getField("MASTER").get(null);
+         int baseY = BASE_Y + localPos.getField("y").getInt(master);
+         Object mw = toWorld.invoke(null, BASE_X, baseY, BASE_Z, this.facing, this.mirrored, master);
+         int mx = mw.getClass().getField("x").getInt(mw);
+         int my = mw.getClass().getField("y").getInt(mw);
+         int mz = mw.getClass().getField("z").getInt(mw);
+         net.minecraft.tileentity.TileEntity tile = world.getTileEntity(mx, my, mz);
+         if (tile instanceof flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower) {
+            flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower tower = (flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower)tile;
+            int filled = tower.getFluidState().fillInput("crudeoil", 12000, false);
+            tower.energyStorage.receiveEnergy(16000, false);
+            ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_FILL {}", new Object[]{filled});
+         }
+         net.minecraft.entity.player.EntityPlayerMP player = (net.minecraft.entity.player.EntityPlayerMP)server.getConfigurationManager().playerEntityList.get(0);
+         player.playerNetServerHandler.setPlayerLocation(mx + 3.5, my + 1, mz + 3.5, 0F, 0F);
+         ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_OPEN tile={} useable={}", new Object[]{tile,
+            tile instanceof flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower && ((flaxbeard.immersivepetroleum.common.tile.TileEntityDistillationTower)tile).isUseableByPlayer(player)});
+         player.openGui(ImmersivePetroleum.instance, 3, world, mx, my, mz);
+         ImmersivePetroleum.logger.info("IP_SHOWCASE_GUI_CONTAINER {}", new Object[]{player.openContainer.getClass().getSimpleName()});
       }
 
       /** Places the single-block machines in a row with a fake player looking toward {@link #facing}. */
