@@ -13,9 +13,27 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
 public final class PetroleumItems {
+   /** Sulfur dust from the ore dictionary, preferring another mod's dustSulfur over ours. */
+   public static ItemStack sulfurDust(int amount) {
+      for (ItemStack candidate : net.minecraftforge.oredict.OreDictionary.getOres("dustSulfur")) {
+         if (candidate == null || candidate.getItem() == null) {
+            continue;
+         }
+         if (candidate.getItem() != SULFUR_DUST) {
+            ItemStack stack = candidate.copy();
+            if (stack.getItemDamage() == net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE) {
+               stack.setItemDamage(0);
+            }
+            stack.stackSize = amount;
+            return stack;
+         }
+      }
+      return SULFUR_DUST == null ? null : new ItemStack(SULFUR_DUST, amount);
+   }
+
    public static final Item SULFUR_DUST = new Item()
       .setUnlocalizedName("immersivepetroleum.sulfurDust")
-      .setTextureName("minecraft:glowstone_dust")
+      .setTextureName("immersivepetroleum:sulfur_dust")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item PETCOKE = new Item()
       .setUnlocalizedName("immersivepetroleum.petcoke")
@@ -35,6 +53,7 @@ public final class PetroleumItems {
       .setTextureName("minecraft:bucket_empty")
       .setCreativeTab(ImmersiveEngineering.creativeTab);
    public static final Item OIL_TANK_RECOVERY = new ItemOilTankRecovery();
+   public static final Item DEBUG = new flaxbeard.immersivepetroleum.common.items.ItemDebug();
    public static final Item COKER_RECOVERY = new Item().setMaxStackSize(1).setUnlocalizedName("immersivepetroleum.cokerRecovery").setTextureName("minecraft:paper");
    public static final Item HYDROTREATER_RECOVERY = new Item()
       .setMaxStackSize(1)
@@ -75,6 +94,7 @@ public final class PetroleumItems {
          GameRegistry.registerItem(CONCRETE_BUCKET, "concrete_bucket");
          GameRegistry.registerItem(CONCRETE_DRY_BUCKET, "concrete_dry_bucket");
          GameRegistry.registerItem(DERRICK_RECOVERY, "derrick_recovery");
+         GameRegistry.registerItem(DEBUG, "debug");
          registered = true;
       }
    }

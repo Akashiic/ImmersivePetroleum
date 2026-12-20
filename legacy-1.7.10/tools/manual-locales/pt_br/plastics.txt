@@ -1,0 +1,16 @@
+Plásticos de Petróleo
+Não contém 2,3,7,8-TCDD!
+<&plastics0>
+A <link;industrial_fluids;Resina Fenólica;resin_acetaldehyde> é uma maravilha química da era moderna, mas faltava um processo derivado do petróleo para produzi-la.
+
+Com os novos sistemas de craqueamento térmico, isso mudou: a resina fenólica pode ser produzida a partir de <link;immersivepetroleum:fluids;Nafta;naphtha>, craqueada em alta temperatura até virar <link;immersivepetroleum:fluids;§n§ogás de petróleo;petroleum_gas>.
+<&plastics1>
+A <link;immersivepetroleum:hydrotreater;§n§oUnidade de Refino de Alta Pressão> craqueia a nafta, convertendo 1500mB de nafta e 500mB de água em 2000mB de gás de petróleo.
+
+O Gás de Petróleo não serve para produzir <link;industrial_fluids;resina fenólica;resin_acetaldehyde> diretamente, pois a resina é um polímero pesado. A mistura bruta precisa ser processada em precursores da resina numa <link;refinery;Refinaria>.
+<&plastics2>
+Combinar <link;immersivepetroleum:fluids;Benzol;benzol> e <link;immersivepetroleum:fluids;Gás de Petróleo;petroleum_gas> na <link;refinery;Refinaria> com §2Pó de Redstone§r como catalisador produz <link;industrial_fluids;Óleo de Creosoto;creosote_oil>
+
+O Gás de Petróleo pode ser oxidado em acetaldeído usando §2Placa de Constantan§r como catalisador.
+
+Essas duas matérias-primas químicas produzem a resina polimérica do <link;resin_and_duroplast;Duroplast;duroplast_sheet>.

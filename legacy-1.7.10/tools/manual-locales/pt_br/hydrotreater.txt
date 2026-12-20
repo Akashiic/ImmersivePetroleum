@@ -1,0 +1,13 @@
+Unidade de Refino de Alta Pressão
+O que é um catalisador de paládio?
+<&hydrotreater0>
+A Unidade de Refino de Alta Pressão aquece e combina fluidos no seu tambor de reação principal. Ela é parte essencial das cadeias secundárias do refino moderno de petróleo, incluindo craqueamento e dessulfurização.<np>
+A demanda de energia variável coloca a Unidade de Refino de Alta Pressão entre BT e MT; as receitas mais pesadas não funcionam com fiação de BT. A energia entra pela porta no topo da unidade de aquecimento.
+
+Os fluidos entram pela porta na frente da máquina, e a água pela porta de cima, ao lado do painel de controle. Os itens saem pela porta lateral abaixo da entrada de água, e o produto da reação pela porta em cima do tambor de reação.
+
+Ela é montada como mostrado e formada usando o Martelo de Engenheiro no bloco de engenharia pesada no centro da face frontal.
+
+Um sinal de redstone no painel de controle para a máquina; isso pode ser invertido com a Chave de Fenda.
+
+Se houver plástico processado pneumaticamente disponível, a Unidade de Refino de Alta Pressão transforma <link;immersivepetroleum:fluids;Gás de Petróleo;petroleum_gas> em plástico fundido com rendimento de 20x, o dobro das máquinas menores.

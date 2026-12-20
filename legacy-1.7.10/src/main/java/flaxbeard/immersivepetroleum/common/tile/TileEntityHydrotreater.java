@@ -30,7 +30,6 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
-import net.minecraftforge.oredict.OreDictionary;
 
 public final class TileEntityHydrotreater extends TileEntityMultiblockPart implements IFluidHandler, IEnergyReceiver {
    private static final int MASTER_INDEX = HydrotreaterStructure.canonicalIndex(HydrotreaterStructure.MASTER);
@@ -578,16 +577,7 @@ public final class TileEntityHydrotreater extends TileEntityMultiblockPart imple
       if (name != null && amount > 0) {
          ItemStack stack = null;
          if ("immersiveengineering:dust_sulfur".equals(name)) {
-            for (ItemStack candidate : OreDictionary.getOres("dustSulfur")) {
-               if (candidate != null && candidate.getItem() != null) {
-                  stack = candidate.copy();
-                  break;
-               }
-            }
-
-            if (stack == null) {
-               stack = new ItemStack(PetroleumItems.SULFUR_DUST);
-            }
+            stack = PetroleumItems.sulfurDust(1);
          } else if ("immersivepetroleum:paraffin_wax".equals(name)) {
             stack = new ItemStack(PetroleumItems.PARAFFIN_WAX);
          } else {

@@ -7,7 +7,7 @@ public final class ReservoirRecord {
    private final int algorithmVersion;
    private final int anchorX;
    private final int anchorZ;
-   private final String typeId;
+   private String typeId;
    private final ReservoirState state;
    private ReservoirRecord.DirtyCallback dirtyCallback;
 
@@ -118,6 +118,28 @@ public final class ReservoirRecord {
       int before = this.state.getInfiniteFlowRate();
       this.state.setInfiniteFlowRate(infiniteFlowRate);
       if (this.state.getInfiniteFlowRate() != before) {
+         this.markDirty();
+      }
+   }
+
+   public void setTypeId(String typeId) {
+      String normalized = normalizeTypeId(typeId);
+      if (!normalized.equals(this.typeId)) {
+         this.typeId = normalized;
+         this.markDirty();
+      }
+   }
+
+   public void setCapacity(long capacity) {
+      if (this.state.getCapacity() != capacity) {
+         this.state.setCapacity(capacity);
+         this.markDirty();
+      }
+   }
+
+   public void setAmount(long amount) {
+      if (this.state.getAmount() != amount) {
+         this.state.setAmount(amount);
          this.markDirty();
       }
    }

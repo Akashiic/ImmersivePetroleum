@@ -173,6 +173,7 @@ public final class ItemOilCan extends ItemFluidContainer {
 
                         player.inventory.markDirty();
                         world.playSoundEffect(x + 0.5, y + 0.5, z + 0.5, "liquid.swim", 0.5F, 1.25F);
+                        flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "oil_can");
                         return true;
                      }
 

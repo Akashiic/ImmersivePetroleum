@@ -214,7 +214,7 @@ public final class PetroleumMineTweaker {
                itemOut.add(new DistillationRecipeSpec.Byproduct(PetroleumMineTweaker.itemId(stack), stack.stackSize, chances[i]));
             }
 
-            MineTweakerAPI.apply(new PetroleumMineTweaker.Action(new DistillationRecipeSpec(id, accepted, amount, fluidOut, itemOut, energy, ticks), false));
+            MineTweakerAPI.apply(new PetroleumMineTweaker.Action(new DistillationRecipeSpec(id, accepted, amount, fluidOut, itemOut, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationEnergyModifier, energy, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationTimeModifier, ticks)), flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.distillationTimeModifier, ticks)), false));
          } catch (RuntimeException var18) {
             MineTweakerAPI.logError("Immersive Petroleum distillation recipe rejected: " + var18.getMessage());
          }
@@ -245,8 +245,8 @@ public final class PetroleumMineTweaker {
                o.amount,
                product == null ? null : PetroleumMineTweaker.itemId(product),
                product == null ? 0 : product.stackSize,
-               energy,
-               ticks
+               flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterEnergyModifier, energy, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, ticks)),
+               flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.hydrotreaterTimeModifier, ticks)
             );
             MineTweakerAPI.apply(new PetroleumMineTweaker.Action(recipe, true));
          } catch (RuntimeException var12) {

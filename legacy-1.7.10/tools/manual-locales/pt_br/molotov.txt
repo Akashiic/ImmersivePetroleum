@@ -1,0 +1,8 @@
+Molotov
+Perfeito para Tumultos
+<&molotov>
+Encha uma Garrafa de Vidro vazia com <link;immersivepetroleum:fluids;Gasolina;gasoline> usando a <link;bottling_machine;Máquina de Engarrafar>.
+Enfie um pouco de Lã ou <link;industrial_hemp;Tecido Resistente;fabric_recipe> no gargalo da Garrafa de Vidro cheia de Gasolina.
+
+Quando estiver pronto para arremessar, segure Pederneira e Aço na mão secundária, o Molotov Apagado na mão principal e segure o botão direito para acender.<np>
+Você tem §o15 Segundos§r para arremessá-lo; senão toda a Gasolina da garrafa será consumida e só sobra uma Garrafa Vazia de novo.

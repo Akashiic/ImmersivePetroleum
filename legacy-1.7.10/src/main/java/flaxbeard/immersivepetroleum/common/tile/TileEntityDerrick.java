@@ -599,6 +599,8 @@ public final class TileEntityDerrick extends TileEntityMultiblockPart implements
             if (this.active) {
                this.rotation = (this.rotation + 10) % 2160;
             }
+
+            flaxbeard.immersivepetroleum.client.derrick.DerrickClient.tick(this, this.active, this.spilling, this.spilledFluid);
          } else if (!this.dispatching) {
             String oldStatus = this.status;
             boolean oldActive = this.active;

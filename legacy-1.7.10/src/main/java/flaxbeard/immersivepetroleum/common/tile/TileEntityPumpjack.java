@@ -190,7 +190,7 @@ public final class TileEntityPumpjack extends TileEntityMultiblockPart implement
                         ForgeFluidOutputPort westPort = this.outputPortAt(westOutside, right);
                         ForgeFluidOutputPort eastPort = this.outputPortAt(eastOutside, right.getOpposite());
                         PumpjackTransactionEngine.Result result = PumpjackTransactionEngine.runTick(
-                           enabled, PumpjackTransactionEngine.MODERN_DEFAULTS, new CoFHEnergyAccount(this.energyStorage), taps, eastPort, westPort
+                           enabled, new PumpjackTransactionEngine.Settings(flaxbeard.immersivepetroleum.common.PetroleumConfig.pumpjackConsumption, flaxbeard.immersivepetroleum.common.PetroleumConfig.pumpjackSpeed), new CoFHEnergyAccount(this.energyStorage), taps, eastPort, westPort
                         );
                         if (this.shouldQuarantine(result)) {
                            this.quarantine(result.getStatus() + (result.getDetail() == null ? "" : ": " + result.getDetail()));

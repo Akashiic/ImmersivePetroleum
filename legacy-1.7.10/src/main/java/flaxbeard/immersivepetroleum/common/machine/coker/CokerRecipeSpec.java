@@ -58,6 +58,15 @@ public final class CokerRecipeSpec {
       }
    }
 
+   /** A copy with the configured Coker Unit energy and time modifiers applied. */
+   public CokerRecipeSpec withConfiguredModifiers() {
+      int ticks = flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleTime(flaxbeard.immersivepetroleum.common.PetroleumConfig.cokerTimeModifier, this.recipeTime);
+      return new CokerRecipeSpec(
+         this.id, this.inputItem, this.inputMeta, this.inputCount, this.outputItem, this.outputMeta, this.outputCount,
+         this.washFluid, this.washAmount, this.residueFluid, this.residueAmount, flaxbeard.immersivepetroleum.common.PetroleumConfig.scaleEnergy(flaxbeard.immersivepetroleum.common.PetroleumConfig.cokerEnergyModifier, this.recipeEnergy, ticks), ticks
+      );
+   }
+
    public static CokerRecipeSpec modernDefault() {
       return new CokerRecipeSpec(
          "immersivepetroleum:coking/petcoke",

@@ -21,9 +21,6 @@ public final class GuiDerrick extends GuiContainer {
    public static final int GRID_X = 10;
    public static final int GRID_Y = 10;
    private static final ResourceLocation SETTINGS = new ResourceLocation("immersivepetroleum", "textures/gui/derrick_settings.png");
-   private static final int PIPE_NORMAL_COLOR = 0xFFA5A5A5;
-   private static final int PIPE_PERFORATED_COLOR = 0xFF54FF54;
-   private static final int PIPE_FIXED_COLOR = 0xFFFF515A;
    private net.minecraft.client.renderer.texture.DynamicTexture gridPixels;
    private ResourceLocation gridTexture;
    private boolean gridChanged = true;
@@ -288,11 +285,11 @@ public final class GuiDerrick extends GuiContainer {
                int type = this.draft != null && !this.draft.isEmpty() ? this.draft.get(x, z) : (x == 34 && z == 34 ? 3 : 0);
                int color;
                if (type == 1) {
-                  color = PIPE_NORMAL_COLOR;
+                  color = 0xFF000000 | flaxbeard.immersivepetroleum.common.PetroleumConfig.pipeColorNormal;
                } else if (type == 2) {
-                  color = PIPE_PERFORATED_COLOR;
+                  color = 0xFF000000 | flaxbeard.immersivepetroleum.common.PetroleumConfig.pipeColorPerforated;
                } else if (type == 3) {
-                  color = PIPE_FIXED_COLOR;
+                  color = 0xFF000000 | flaxbeard.immersivepetroleum.common.PetroleumConfig.pipeColorPerforatedFixed;
                } else if (Math.abs(x - 34) <= 2 && Math.abs(z - 34) <= 2) {
                   color = 0xFF000000;
                } else {
@@ -332,8 +329,6 @@ public final class GuiDerrick extends GuiContainer {
    private static final int TANK_Y = 14;
    private static final int ENERGY_X = 183;
    private static final int ENERGY_Y = 17;
-   private static final int NIXIE = 0xFF9900;
-   private static final int ERROR = 0xE14A4A;
 
    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
       GuiParts.background(TEXTURE, this.guiLeft, this.guiTop, this.xSize, this.ySize);
@@ -354,16 +349,30 @@ public final class GuiDerrick extends GuiContainer {
       List<String> lines = this.fontRendererObj.listFormattedStringToWidth(label, 110);
       int line = 0;
       for (int i = 0; i < lines.size() && i < 3; i++) {
-         this.centred(lines.get(i), line++, problem ? ERROR : NIXIE);
+         this.centred(lines.get(i), line++, problem ? flaxbeard.immersivepetroleum.common.PetroleumConfig.derrickTextColorError : flaxbeard.immersivepetroleum.common.PetroleumConfig.derrickTextColorNormal);
       }
       if (this.container.target > 0) {
          long pct = 100L * Math.max(0, this.container.progress) / this.container.target;
-         this.centred(tr("progress") + " " + pct + "%", Math.max(line, 3), NIXIE);
+         this.centred(tr("progress") + " " + pct + "%", Math.max(line, 3), flaxbeard.immersivepetroleum.common.PetroleumConfig.derrickTextColorNormal);
       }
    }
 
    private void centred(String text, int line, int color) {
-      this.fontRendererObj.drawString(text, (int)(118.5F - this.fontRendererObj.getStringWidth(text) / 2F), 10 + 9 * line, color);
+      int x = (int)(118.5F - this.fontRendererObj.getStringWidth(text) / 2F);
+      int y = 10 + 9 * line;
+      if (flaxbeard.immersivepetroleum.common.PetroleumConfig.derrickConsoleOldSchool) {
+         this.fontRendererObj.drawStringWithShadow(text, x, y, color);
+      } else {
+         // Upstream console style: a one-pixel black outline around the text.
+         for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+               if (dx != 0 || dy != 0) {
+                  this.fontRendererObj.drawString(text, x + dx, y + dy, 0);
+               }
+            }
+         }
+         this.fontRendererObj.drawString(text, x, y, color);
+      }
    }
 
    private void drawTooltips(int mouseX, int mouseY) {

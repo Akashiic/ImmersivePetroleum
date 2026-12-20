@@ -33,6 +33,10 @@ public final class EntityMotorboat extends Entity {
    private NBTBase invalidRuntime;
    private UUID seatUuid;
    private UUID inputOwner;
+   /** Server-side achievement trackers (upstream updateAdvancementConditions). */
+   private float lastYaw;
+   private boolean spinningFast;
+   private int lastFuel = -1;
    private EntityMotorboatSeat seat;
    private boolean busy;
    private boolean removing;
@@ -260,6 +264,7 @@ public final class EntityMotorboat extends Entity {
             this.motionX = this.motionY = this.motionZ = 0.0;
             this.sync();
          } else {
+            this.updateAchievementConditions();
             this.reconcileSeat();
             if (!(this.riddenByEntity instanceof EntityPlayer) || this.riddenByEntity.isDead || this.riddenByEntity.ridingEntity != this) {
                this.input = 0;
@@ -476,6 +481,41 @@ public final class EntityMotorboat extends Entity {
       }
    }
 
+   private boolean boardPlayer(EntityPlayer player) {
+      boolean boarded = this.board(player);
+      if (boarded && this.worldObj.provider.dimensionId == -1 && this.hasUpgrade(MotorboatUpgrade.REINFORCED_HULL)) {
+         flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "reinforced_hull");
+      }
+      return boarded;
+   }
+
+   private boolean refillPlayer(EntityPlayer player) {
+      int before = this.state.amount();
+      boolean refilled = this.refill(player);
+      if (refilled && this.state.amount() > before) {
+         flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "motorboat");
+         if (this.hasUpgrade(MotorboatUpgrade.TANK) && this.state.amount() >= this.state.capacity()) {
+            flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "tank");
+         }
+      }
+      return refilled;
+   }
+
+   private void updateAchievementConditions() {
+      this.spinningFast = Math.abs(MotorboatPhysics.wrap(this.rotationYaw - this.lastYaw)) >= 5.0F;
+      this.lastYaw = this.rotationYaw;
+      int fuel = this.state.amount();
+      if (this.lastFuel > 0 && fuel == 0 && this.hasUpgrade(MotorboatUpgrade.PADDLES) && this.riddenByEntity instanceof EntityPlayer) {
+         flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant((EntityPlayer)this.riddenByEntity, "paddles");
+      }
+      this.lastFuel = fuel;
+   }
+
+   /** True while the boat turns at least 5 degrees a tick (server side only). */
+   public boolean isSpinningFastEnough() {
+      return this.spinningFast;
+   }
+
    private void breakIce() {
       AxisAlignedBB box = this.boundingBox.expand(0.1, 0.1, 0.1);
       double fx = Math.sin(Math.toRadians(-this.rotationYaw));
@@ -492,6 +532,9 @@ public final class EntityMotorboat extends Entity {
                   && this.worldObj.getBlock(x, y, z) == Blocks.ice
                   && this.worldObj.getTileEntity(x, y, z) == null) {
                   this.worldObj.setBlock(x, y, z, Blocks.water, 0, 3);
+                  if (this.riddenByEntity instanceof EntityPlayer) {
+                     flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant((EntityPlayer)this.riddenByEntity, "ice_breaker");
+                  }
                }
             }
          }
@@ -533,6 +576,11 @@ public final class EntityMotorboat extends Entity {
    }
 
    public boolean interactFirst(EntityPlayer player) {
+      ItemStack debug = player == null ? null : player.getCurrentEquippedItem();
+      if (debug != null && debug.getItem() instanceof flaxbeard.immersivepetroleum.common.items.ItemDebug
+         && flaxbeard.immersivepetroleum.common.items.ItemDebug.onMotorboatClick(this, player, debug)) {
+         return true;
+      }
       if (this.worldObj.isRemote) {
          return true;
       } else if (this.available()
@@ -543,8 +591,8 @@ public final class EntityMotorboat extends Entity {
          && !MotorboatTransactions.active(player)) {
          ItemStack held = player.getCurrentEquippedItem();
          return held == null || !(held.getItem() instanceof IFluidContainerItem) && !FluidContainerRegistry.isContainer(held)
-            ? !player.isSneaking() && this.submerged < 60 && player.ridingEntity == null && this.board(player)
-            : this.refill(player);
+            ? !player.isSneaking() && this.submerged < 60 && player.ridingEntity == null && this.boardPlayer(player)
+            : this.refillPlayer(player);
       } else {
          return false;
       }

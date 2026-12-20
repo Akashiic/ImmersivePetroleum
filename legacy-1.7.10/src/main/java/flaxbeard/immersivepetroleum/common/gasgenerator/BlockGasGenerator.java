@@ -54,6 +54,7 @@ public final class BlockGasGenerator extends BlockContainer {
          if (held != null && held.getItem() == IEContent.itemTool && held.getItemDamage() == 0 && tile.rotate()) {
             return true;
          } else if (tile.interactContainer(player)) {
+            flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "gas_generator");
             return true;
          } else if (player.isSneaking()) {
             return tile.pickup(player);
