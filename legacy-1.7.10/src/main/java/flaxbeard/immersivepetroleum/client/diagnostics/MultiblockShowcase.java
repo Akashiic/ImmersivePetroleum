@@ -179,6 +179,11 @@ public final class MultiblockShowcase {
             if (!shot.gui) {
                this.aim(mc, this.bounds, shot.machine.name.equals("oiltank") ? -1.0 : 1.0);
             }
+            if (shot.machine.name.equals("small") && this.wait % 2 == 0) {
+               // Flarestack flame particles (the fixture has no gas feed).
+               mc.effectRenderer.addEffect(new flaxbeard.immersivepetroleum.client.flarestack.FlareFireParticle(
+                  mc.theWorld, BASE_X + 0.5 + (mc.theWorld.rand.nextDouble() - 0.5) * 0.4375, BASE_Y + 1.875, BASE_Z + 0.5 + (mc.theWorld.rand.nextDouble() - 0.5) * 0.4375, 0.125));
+            }
             if (shot.gui && this.wait == 15) {
                this.requestGui = true;
             }
@@ -265,6 +270,7 @@ public final class MultiblockShowcase {
       final ForgeDirection facing;
       final boolean mirrored;
       final List<int[]> placed = new ArrayList<>();
+      final List<net.minecraft.entity.Entity> frames = new ArrayList<>();
       boolean gui;
 
       Shot(Machine machine, ForgeDirection facing, boolean mirrored) {
@@ -417,7 +423,42 @@ public final class MultiblockShowcase {
                this.placed.add(new int[]{x, BASE_Y + dy, z});
             }
          }
-         return new double[]{BASE_X, BASE_Y, BASE_Z, BASE_X + 3 * items.length - 2, BASE_Y + 2, BASE_Z + 1};
+         // Well pipes (intact over broken) and a seismic map in an item frame, to show their upstream looks.
+         int px = BASE_X + 3 * items.length;
+         net.minecraft.block.Block pipe = cpw.mods.fml.common.registry.GameRegistry.findBlock("immersivepetroleum", "well_pipe");
+         if (pipe != null) {
+            world.setBlock(px, BASE_Y, BASE_Z, pipe, 1, 2);
+            world.setBlock(px, BASE_Y + 1, BASE_Z, pipe, 0, 2);
+            this.placed.add(new int[]{px, BASE_Y, BASE_Z});
+            this.placed.add(new int[]{px, BASE_Y + 1, BASE_Z});
+         }
+         int fx = px + 2;
+         int fy = BASE_Y + 1;
+         world.setBlock(fx + this.facing.offsetX, fy, BASE_Z + this.facing.offsetZ, Blocks.stone, 0, 2);
+         this.placed.add(new int[]{fx + this.facing.offsetX, fy, BASE_Z + this.facing.offsetZ});
+         int dir = this.facing == ForgeDirection.SOUTH ? 2 : this.facing == ForgeDirection.WEST ? 3 : this.facing == ForgeDirection.NORTH ? 0 : 1;
+         net.minecraft.entity.item.EntityItemFrame frame = new net.minecraft.entity.item.EntityItemFrame(world, fx, fy, BASE_Z, dir);
+         byte[] scan = new byte[flaxbeard.immersivepetroleum.common.survey.SurveyReport.CELLS];
+         byte[] deposits = new byte[scan.length];
+         for (int i = 0; i < scan.length; i++) {
+            int cx = i % 65 - 32;
+            int cz = i / 65 - 32;
+            double r = Math.sqrt((cx - 8) * (cx - 8) + (cz + 5) * (cz + 5));
+            scan[i] = (byte)Math.max(30, Math.min(255, (int)(230 - r * 9 + (i * 7919 % 23))));
+            deposits[i] = (byte)(r < 10 ? 1 : 0);
+         }
+         flaxbeard.immersivepetroleum.common.survey.SurveyReport report = flaxbeard.immersivepetroleum.common.survey.SurveyReport.map(
+            fx, BASE_Z, 0, java.util.UUID.randomUUID(), scan, deposits);
+         net.minecraft.item.Item result = cpw.mods.fml.common.registry.GameRegistry.findItem("immersivepetroleum", "survey_result");
+         if (result != null) {
+            ItemStack stack = new ItemStack(result);
+            stack.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+            stack.getTagCompound().setTag(flaxbeard.immersivepetroleum.common.survey.SurveyReport.KEY, report.write());
+            frame.setDisplayedItem(stack);
+            world.spawnEntityInWorld(frame);
+            this.frames.add(frame);
+         }
+         return new double[]{BASE_X, BASE_Y, BASE_Z, fx, BASE_Y + 2, BASE_Z + 1};
       }
 
       void clear(WorldServer world) {
@@ -427,6 +468,10 @@ public final class MultiblockShowcase {
          }
 
          this.placed.clear();
+         for (net.minecraft.entity.Entity frame : this.frames) {
+            frame.setDead();
+         }
+         this.frames.clear();
       }
    }
 }

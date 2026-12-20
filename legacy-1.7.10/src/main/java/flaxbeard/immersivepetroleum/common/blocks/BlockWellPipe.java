@@ -6,6 +6,10 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.util.IIcon;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.tileentity.TileEntity;
@@ -18,10 +22,30 @@ public final class BlockWellPipe extends BlockContainer {
    public BlockWellPipe() {
       super(Material.rock);
       this.setBlockName("immersivepetroleum.wellPipe");
-      this.setBlockTextureName("stone");
       this.setHardness(75.0F);
       this.setResistance(10.0F);
       this.setStepSound(soundTypePiston);
+   }
+
+   @SideOnly(Side.CLIENT)
+   private IIcon top;
+   @SideOnly(Side.CLIENT)
+   private IIcon cracked;
+
+   /** Upstream well_pipe model: pipe end on top/bottom, IE concrete sides (cracked when broken). */
+   @SideOnly(Side.CLIENT)
+   public void registerBlockIcons(IIconRegister register) {
+      this.blockIcon = register.registerIcon("immersiveengineering:stoneDecoration_concrete");
+      this.top = register.registerIcon("immersivepetroleum:well_pipe_top");
+      this.cracked = register.registerIcon("immersivepetroleum:concrete_cracked");
+   }
+
+   @SideOnly(Side.CLIENT)
+   public IIcon getIcon(int side, int meta) {
+      if (side < 2) {
+         return this.top;
+      }
+      return isBroken(meta) ? this.cracked : this.blockIcon;
    }
 
    public static boolean isBroken(int meta) {

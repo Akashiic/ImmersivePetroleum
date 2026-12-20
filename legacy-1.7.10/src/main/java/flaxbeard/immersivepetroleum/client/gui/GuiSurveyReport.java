@@ -19,6 +19,7 @@ import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
 public final class GuiSurveyReport extends GuiScreen {
+   private static final ResourceLocation OVERLAY_TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/seismicsurvey_overlay.png");
    private static final ResourceLocation FRAME_TEXTURE = new ResourceLocation("immersivepetroleum", "textures/gui/seismicsurvey_gui.png");
    private static final int FRAME = 154;
    private static DynamicTexture sharedPixels;
@@ -118,6 +119,12 @@ public final class GuiSurveyReport extends GuiScreen {
       GL11.glTexParameteri(3553, 10241, 9728);
       GL11.glTexParameteri(3553, 10240, 9728);
       func_146110_a(mx, my, 0.0F, 0.0F, this.mapSize, this.mapSize, this.mapSize, this.mapSize);
+      // Upstream grid overlay over the scan.
+      this.mc.getTextureManager().bindTexture(OVERLAY_TEXTURE);
+      GL11.glEnable(GL11.GL_BLEND);
+      GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+      func_146110_a(mx, my, 0.0F, 0.0F, this.mapSize, this.mapSize, this.mapSize, this.mapSize);
+      GL11.glDisable(GL11.GL_BLEND);
       List<String> tooltip = new ArrayList<>();
       if (mouseX >= this.left + 70 && mouseX <= this.left + 83 && mouseY >= this.top + 4 && mouseY <= this.top + 10) {
          tooltip.add(EnumChatFormatting.AQUA + StatCollector.translateToLocal("gui.immersivepetroleum.dirs.north"));

@@ -81,6 +81,7 @@ public final class ClientProxy extends CommonProxy {
    @Override
    public void initClient() {
       PetroleumFluidIcons.register();
+      flaxbeard.immersivepetroleum.client.survey.SurveyFrameRenderer.register();
       LubricationClient.register();
       ProjectorClient.register();
       MolotovClient.register();

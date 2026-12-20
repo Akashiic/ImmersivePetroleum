@@ -37,6 +37,9 @@ public final class PetroleumFluidIcons {
       if (event.map.getTextureType() != 0) {
          return;
       }
+      for (int i = 0; i < flaxbeard.immersivepetroleum.client.flarestack.FlareFireParticle.FLARE.length; i++) {
+         flaxbeard.immersivepetroleum.client.flarestack.FlareFireParticle.FLARE[i] = event.map.registerIcon("immersivepetroleum:particle/flare_" + i);
+      }
       for (PetroleumFluids.RegisteredFluid registered : PetroleumFluids.getRegisteredFluids()) {
          String name = registered.getSpec().getRegistryName();
          Fluid fluid = registered.getCandidate();
