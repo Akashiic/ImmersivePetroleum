@@ -1,3 +1,39 @@
+# BEGIN generated lang (tools/gen_lang.py)
+chat.immersivepetroleum.command.reservoir.get=Chunk contiene: %1$s <br>Anular: %2$s <br>Cantidad: %3$s
+fluid.immersivepetroleum.crudeoil=Petróleo crudo
+fluid.immersivepetroleum.diesel=Diésel
+fluid.immersivepetroleum.gasoline=Gasolina
+fluid.immersivepetroleum.lubricant=Lubricante
+item.immersivepetroleum.bitumen.name=Betún
+item.immersivepetroleum.motorboat.name=Lancha
+item.immersivepetroleum.motorboatUpgrade.icebreaker.name=Proa rompehielos
+item.immersivepetroleum.motorboatUpgrade.paddles.name=Remos de emergencia
+item.immersivepetroleum.motorboatUpgrade.reinforced_hull.name=Casco reforzado
+item.immersivepetroleum.motorboatUpgrade.rudders.name=Timón de maniobra
+item.immersivepetroleum.motorboatUpgrade.tank.name=Depósito de combustible ampliado
+item.immersivepetroleum.oilCan.name=Lata de lubricante
+item.immersivepetroleum.petcoke.name=Coque de petróleo
+item.immersivepetroleum.petcokeDust.name=Polvo de coque de petróleo
+item.immersivepetroleum.projector.name=Proyector de multibloques
+projector.immersivepetroleum.cancel=Cancelar
+projector.immersivepetroleum.mirror=Espejar
+projector.immersivepetroleum.projection=Modo de proyección
+projector.immersivepetroleum.rotate_ccw=Rotación en sentido antihorario
+projector.immersivepetroleum.rotate_cw=Rotación en sentido horario
+projector.immersivepetroleum.search=Búsqueda
+projector.immersivepetroleum.selection=Modo de selección
+tile.immersivepetroleum.asphalt.name=Hormigón asfáltico
+tile.immersivepetroleum.asphaltSlab.name=Losa de hormigón asfáltico
+tile.immersivepetroleum.autoLubricator.name=Lubricador automático
+tile.immersivepetroleum.flarestack.name=Antorcha de quemado
+tile.immersivepetroleum.gasGenerator.name=Generador portátil
+tile.immersivepetroleum.hydrotreaterMultiblock.name=Unidad de hidrodesulfuración
+tile.immersivepetroleum.petcokeBlock.name=Bloque de coque de petróleo
+tile.immersivepetroleum.pumpjackMultiblock.name=Unidad de bombeo
+# END generated lang
+
+
+
 # BEGIN generated manual (tools/gen_manual.py)
 ie.manual.entry.immersivepetroleum.pumpjack.name=§lUnidad de bombeo§r
 ie.manual.entry.immersivepetroleum.pumpjack.subtext=§oBombea, bombea§r

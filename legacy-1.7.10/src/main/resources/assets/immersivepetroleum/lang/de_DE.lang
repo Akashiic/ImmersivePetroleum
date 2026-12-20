@@ -1,0 +1,30 @@
+# BEGIN generated lang (tools/gen_lang.py)
+fluid.immersivepetroleum.crudeoil=Rohöl
+fluid.immersivepetroleum.gasoline=Benzin
+fluid.immersivepetroleum.lubricant=Schmiermittel
+gui.immersivepetroleum.distillation.title=Rektifikationskolonne
+item.immersivepetroleum.motorboatUpgrade.icebreaker.name=Eisbrecher
+item.immersivepetroleum.motorboatUpgrade.paddles.name=Notfall-Paddel
+item.immersivepetroleum.motorboatUpgrade.reinforced_hull.name=Verstärkter Rumpf
+item.immersivepetroleum.motorboatUpgrade.rudders.name=Manövrierruder
+item.immersivepetroleum.motorboatUpgrade.tank.name=Erweiterter Kraftstofftank
+item.immersivepetroleum.oilCan.name=Schmiermittel Dose
+item.immersivepetroleum.petcoke.name=Petrolkoks
+item.immersivepetroleum.petcokeDust.name=Petrolkoksstaub
+item.immersivepetroleum.projector.name=Projektor
+item.immersivepetroleum.surveyResult.name=Seismisches Ergebnis
+nei.immersivepetroleum.distillation=Rektifikationskolonne
+tile.immersivepetroleum.asphalt.name=Asphalt
+tile.immersivepetroleum.asphaltSlab.name=Asphaltstufe
+tile.immersivepetroleum.autoLubricator.name=Automatischer Schmierstoffgeber
+tile.immersivepetroleum.cokerUnitMultiblock.name=Koker
+tile.immersivepetroleum.derrickMultiblock.name=Bohrturm
+tile.immersivepetroleum.distillationTowerMultiblock.name=Rektifikationskolonne
+tile.immersivepetroleum.flarestack.name=Leuchtfeuer
+tile.immersivepetroleum.gasGenerator.name=Tragbarer Generator
+tile.immersivepetroleum.hydrotreaterMultiblock.name=Schwefelrückgewinnungseinheit
+tile.immersivepetroleum.oilTankMultiblock.name=Rohöltank
+tile.immersivepetroleum.petcokeBlock.name=Petrolkoksblock
+tile.immersivepetroleum.pumpjackMultiblock.name=Tiefpumpe
+tile.immersivepetroleum.seismicSurvey.name=Seismisches Vermessungswerkzeug
+# END generated lang

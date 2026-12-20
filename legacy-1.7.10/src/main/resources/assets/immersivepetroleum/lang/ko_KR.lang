@@ -1,3 +1,43 @@
+# BEGIN generated lang (tools/gen_lang.py)
+achievement.immersivepetroleum.root=이머시브 페트롤리움
+chat.immersivepetroleum.command.reservoir.get=청크 보유 수맥: %1$s <br>재정의: %2$s <br>매장량: %3$s
+fluid.immersivepetroleum.crudeoil=원유
+fluid.immersivepetroleum.diesel=경유
+fluid.immersivepetroleum.gasoline=휘발유
+fluid.immersivepetroleum.lubricant=윤활유
+fluid.immersivepetroleum.napalm=네이팜
+ie.manual.category.immersivepetroleum.name=이머시브 페트롤리움
+ie.manual.entry.immersivepetroleum.napalm.name=네이팜
+item.immersivepetroleum.bitumen.name=역청
+item.immersivepetroleum.motorboat.name=모터보트
+item.immersivepetroleum.motorboatUpgrade.icebreaker.name=쇄빙 선수
+item.immersivepetroleum.motorboatUpgrade.paddles.name=비상용 노
+item.immersivepetroleum.motorboatUpgrade.reinforced_hull.name=강화된 선체
+item.immersivepetroleum.motorboatUpgrade.rudders.name=방향타
+item.immersivepetroleum.motorboatUpgrade.tank.name=확장 연료 탱크
+item.immersivepetroleum.oilCan.name=윤활유 캔
+item.immersivepetroleum.petcoke.name=석유 코크스
+item.immersivepetroleum.petcokeDust.name=석유 코크스 가루
+item.immersivepetroleum.projector.name=투영기
+projector.immersivepetroleum.cancel=취소
+projector.immersivepetroleum.mirror=좌우반전
+projector.immersivepetroleum.projection=투영 모드
+projector.immersivepetroleum.rotate_ccw=시계 반대방향으로 회전
+projector.immersivepetroleum.rotate_cw=시계방향으로 회전
+projector.immersivepetroleum.search=검색
+projector.immersivepetroleum.selection=선택 모드
+tile.immersivepetroleum.asphalt.name=아스팔트 콘크리트
+tile.immersivepetroleum.asphaltSlab.name=아스팔트 콘크리트 반블록
+tile.immersivepetroleum.autoLubricator.name=자동 윤활기
+tile.immersivepetroleum.flarestack.name=연소탑
+tile.immersivepetroleum.gasGenerator.name=휴대용 발전기
+tile.immersivepetroleum.hydrotreaterMultiblock.name=황 추출기
+tile.immersivepetroleum.petcokeBlock.name=석유 코크스 블록
+tile.immersivepetroleum.pumpjackMultiblock.name=시추기
+# END generated lang
+
+
+
 # BEGIN generated manual (tools/gen_manual.py)
 ie.manual.entry.immersivepetroleum.pumpjack.name=시추기
 ie.manual.entry.immersivepetroleum.pumpjack.subtext=펌핑! 펌핑!

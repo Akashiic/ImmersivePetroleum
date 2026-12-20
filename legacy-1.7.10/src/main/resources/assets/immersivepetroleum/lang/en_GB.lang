@@ -1,3 +1,22 @@
+# BEGIN generated lang (tools/gen_lang.py)
+achievement.immersivepetroleum.gas_generator.desc=Insert some Petrol into the Portable Generator
+achievement.immersivepetroleum.gasoline.desc=Upgrade some Naphtha into Petrol
+achievement.immersivepetroleum.ice_breaker.desc=Break ice with the Speedboat. (Ice Breaker upgrade installed)
+achievement.immersivepetroleum.kerosene.desc=Convert Kerosene into Petroleum Additives
+achievement.immersivepetroleum.motorboat.desc=Fill a Speedboat with Petrol
+achievement.immersivepetroleum.paddles.desc=Run out of Fuel in the Speedboat. (Emergency Paddles upgrade installed)
+achievement.immersivepetroleum.tank=Petrol Hoarder
+achievement.immersivepetroleum.tank.desc=Have the Speedboat filled to the Brim with Petrol. (Expanded Fuel Tank upgrade installed)
+fluid.immersivepetroleum.gasoline=Petrol
+item.immersivepetroleum.motorboat.name=Speedboat
+item.immersivepetroleum.oilCan.name=Lubricant Tin
+tile.immersivepetroleum.asphalt.name=Tarmac
+tile.immersivepetroleum.asphaltSlab.name=Tarmac Slab
+tile.immersivepetroleum.asphaltStairs.name=Tarmac Stairs
+# END generated lang
+
+
+
 # BEGIN generated manual (tools/gen_manual.py)
 ie.manual.entry.immersivepetroleum.derrick.name=Derrick
 ie.manual.entry.immersivepetroleum.derrick.subtext=OSHA Nightmare

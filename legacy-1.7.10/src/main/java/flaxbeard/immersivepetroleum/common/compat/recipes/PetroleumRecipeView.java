@@ -10,7 +10,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.oredict.OreDictionary;
 
 public final class PetroleumRecipeView {
    public final PetroleumRecipeView.Family family;
@@ -114,16 +113,7 @@ public final class PetroleumRecipeView {
    public static ItemStack item(PetroleumRecipeView.ItemPart part) {
       ItemStack stack = null;
       if ("immersiveengineering:dust_sulfur".equals(part.id)) {
-         for (ItemStack candidate : OreDictionary.getOres("dustSulfur")) {
-            if (candidate != null && candidate.getItem() != null) {
-               stack = candidate.copy();
-               break;
-            }
-         }
-
-         if (stack == null && PetroleumItems.SULFUR_DUST != null) {
-            stack = new ItemStack(PetroleumItems.SULFUR_DUST);
-         }
+         stack = PetroleumItems.sulfurDust(1);
       } else {
          int colon = part.id.indexOf(58);
          if (colon > 0) {

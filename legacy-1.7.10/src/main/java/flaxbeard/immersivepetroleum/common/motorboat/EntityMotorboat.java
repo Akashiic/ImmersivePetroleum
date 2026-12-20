@@ -576,6 +576,11 @@ public final class EntityMotorboat extends Entity {
    }
 
    public boolean interactFirst(EntityPlayer player) {
+      ItemStack debug = player == null ? null : player.getCurrentEquippedItem();
+      if (debug != null && debug.getItem() instanceof flaxbeard.immersivepetroleum.common.items.ItemDebug
+         && flaxbeard.immersivepetroleum.common.items.ItemDebug.onMotorboatClick(this, player, debug)) {
+         return true;
+      }
       if (this.worldObj.isRemote) {
          return true;
       } else if (this.available()
