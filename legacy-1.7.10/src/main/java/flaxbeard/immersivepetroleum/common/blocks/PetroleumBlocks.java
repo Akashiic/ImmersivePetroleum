@@ -1,6 +1,5 @@
 package flaxbeard.immersivepetroleum.common.blocks;
 
-import blusunrize.immersiveengineering.common.IEContent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityCokerUnit;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityDerrick;
@@ -11,7 +10,6 @@ import flaxbeard.immersivepetroleum.common.tile.TileEntityPumpjack;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityWell;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityWellPipe;
 import net.minecraft.item.ItemBlock;
-import net.minecraft.item.ItemStack;
 
 public final class PetroleumBlocks {
    public static final BlockWell WELL = new BlockWell();
@@ -22,7 +20,6 @@ public final class PetroleumBlocks {
    public static final BlockWellPipe WELL_PIPE = new BlockWellPipe();
    public static final BlockPumpjackMultiblock PUMPJACK_MULTIBLOCK = new BlockPumpjackMultiblock();
    public static final BlockDistillationTowerMultiblock DISTILLATION_TOWER_MULTIBLOCK = new BlockDistillationTowerMultiblock();
-   public static final BlockSteelGratingSlabCompat STEEL_GRATING_SLAB = new BlockSteelGratingSlabCompat();
    private static boolean registered;
 
    private PetroleumBlocks() {
@@ -42,8 +39,6 @@ public final class PetroleumBlocks {
          GameRegistry.registerBlock(WELL_PIPE, noItem, "well_pipe");
          GameRegistry.registerBlock(PUMPJACK_MULTIBLOCK, noItem, "pumpjack_multiblock");
          GameRegistry.registerBlock(DISTILLATION_TOWER_MULTIBLOCK, noItem, "distillation_tower_multiblock");
-         GameRegistry.registerBlock(STEEL_GRATING_SLAB, ItemBlock.class, "steel_grating_slab");
-         registerCompatibilityRecipes();
          GameRegistry.registerTileEntity(TileEntityWell.class, "immersivepetroleum:well");
          GameRegistry.registerTileEntity(TileEntityDerrick.class, "immersivepetroleum:derrick");
          GameRegistry.registerTileEntity(TileEntityWellPipe.class, "immersivepetroleum:well_pipe");
@@ -51,14 +46,6 @@ public final class PetroleumBlocks {
          GameRegistry.registerTileEntity(TileEntityDistillationTower.class, "immersivepetroleum:distillation_tower");
          registered = true;
       }
-   }
-
-   private static void registerCompatibilityRecipes() {
-      ItemStack scaffolding = new ItemStack(IEContent.blockMetalDecoration, 1, 1);
-      GameRegistry.addShapelessRecipe(new ItemStack(STEEL_GRATING_SLAB, 2, 0), new Object[]{scaffolding});
-      GameRegistry.addShapelessRecipe(
-         scaffolding.copy(), new Object[]{new ItemStack(STEEL_GRATING_SLAB, 1, 0), new ItemStack(STEEL_GRATING_SLAB, 1, 0)}
-      );
    }
 
    public static boolean isRegistered() {

@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
 import flaxbeard.immersivepetroleum.common.compat.recipes.PetroleumRecipeCompatibility;
 import flaxbeard.immersivepetroleum.common.machine.distillation.DistillationMaterials;
@@ -40,8 +41,7 @@ public final class RecipeMachineProbe {
          DistillationStructure.WorldPos p = d(entry.getPos());
          require(world.isAirBlock(p.x, p.y, p.z), "tower fixture occupied");
          require(
-            world.setBlock(
-               p.x, p.y, p.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
+            IEParts.place(world, p.x, p.y, p.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
             ),
             "tower material placement"
          );
@@ -51,8 +51,7 @@ public final class RecipeMachineProbe {
          HydrotreaterStructure.WorldPos p = h(entry.getPos());
          require(world.isAirBlock(p.x, p.y, p.z), "hydro fixture occupied");
          require(
-            world.setBlock(
-               p.x, p.y, p.z, HydrotreaterMaterials.getBlock(entry.getComponent()), HydrotreaterMaterials.getWorldMeta(entry.getComponent()), 3
+            IEParts.place(world, p.x, p.y, p.z, HydrotreaterMaterials.getBlock(entry.getComponent()), HydrotreaterMaterials.getWorldMeta(entry.getComponent()), 3
             ),
             "hydro material placement"
          );

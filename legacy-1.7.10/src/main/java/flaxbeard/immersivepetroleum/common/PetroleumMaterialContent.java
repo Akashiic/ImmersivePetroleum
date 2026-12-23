@@ -1,10 +1,10 @@
 package flaxbeard.immersivepetroleum.common;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe;
 import blusunrize.immersiveengineering.api.crafting.BlastFurnaceRecipe;
 import blusunrize.immersiveengineering.api.crafting.CrusherRecipe;
 import blusunrize.immersiveengineering.api.energy.DieselHandler;
-import blusunrize.immersiveengineering.common.IEContent;
 import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.registry.GameRegistry;
 import flaxbeard.immersivepetroleum.common.blocks.BlockAsphaltSlab;
@@ -45,7 +45,6 @@ public final class PetroleumMaterialContent implements IFuelHandler {
          OreDictionary.registerOre("dustPetcoke", PetroleumItems.PETCOKE_DUST);
          OreDictionary.registerOre("blockPetcoke", PETCOKE_BLOCK);
          OreDictionary.registerOre("waxParaffin", PetroleumItems.PARAFFIN_WAX);
-         OreDictionary.registerOre("dustSulfur", PetroleumItems.SULFUR_DUST);
          OreDictionary.registerOre("blockAsphalt", ASPHALT);
          GameRegistry.registerFuelHandler(new PetroleumMaterialContent());
          MinecraftForge.EVENT_BUS.register(new PetroleumSurfaceMovement());
@@ -76,9 +75,9 @@ public final class PetroleumMaterialContent implements IFuelHandler {
             BlastFurnaceRecipe.addBlastFuel("fuelPetcoke", 1200);
             BlastFurnaceRecipe.addBlastFuel("blockPetcoke", 12000);
             ArcFurnaceRecipe.addRecipe(
-               new ItemStack(IEContent.itemMetal, 1, 7), "ingotIron", new ItemStack(IEContent.itemMaterial, 1, 13), 400, 512, new Object[]{"dustPetcoke"}
+               IEParts.stack("ingot_steel"), "ingotIron", IEParts.stack("slag"), 400, 512, new Object[]{"dustPetcoke"}
             );
-            DieselHandler.addSqueezerRecipe(new ItemStack(PetroleumItems.PETCOKE_DUST, 8), 240, null, new ItemStack(IEContent.itemMetal, 1, 19));
+            DieselHandler.addSqueezerRecipe(new ItemStack(PetroleumItems.PETCOKE_DUST, 8), 240, null, IEParts.stack("dust_hop_graphite"));
             recipes = true;
          }
       }

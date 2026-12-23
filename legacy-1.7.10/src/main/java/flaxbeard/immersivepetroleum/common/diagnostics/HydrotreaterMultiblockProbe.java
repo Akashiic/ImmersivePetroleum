@@ -1,5 +1,7 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import blusunrize.immersiveengineering.common.blocks.devices.ISideConfig;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMetalBarrel;
@@ -83,7 +85,7 @@ public final class HydrotreaterMultiblockProbe {
       HydrotreaterStructure.WorldPos p = at(104064, 80, 104064, NORTH, false, missing.getPos());
       world.setBlockToAir(p.x, p.y, p.z);
       require(!form(world, 104064, 80, 104064, NORTH, false), "incomplete accepted");
-      world.setBlock(p.x, p.y, p.z, HydrotreaterMaterials.getBlock(missing.getComponent()), HydrotreaterMaterials.getWorldMeta(missing.getComponent()), 3);
+      IEParts.place(world, p.x, p.y, p.z, HydrotreaterMaterials.getBlock(missing.getComponent()), HydrotreaterMaterials.getWorldMeta(missing.getComponent()), 3);
       TileEntityChest foreign = new TileEntityChest();
       foreign.setInventorySlotContents(0, new ItemStack(Blocks.diamond_block, 2));
       MachineProbeFixtures.injectForeignTile(world, p.x, p.y, p.z, foreign);
@@ -101,12 +103,11 @@ public final class HydrotreaterMultiblockProbe {
       require(energy.receiveEnergy(ForgeDirection.NORTH, 100, false) == 0, "energy wrong face accepted");
       require(energy.receiveEnergy(ForgeDirection.UP, 8000, true) == 8000 && master.getEnergyStored() == 0, "simulated RF changed state");
       require(energy.receiveEnergy(ForgeDirection.UP, 8000, false) == 8000, "RF admission failed");
-      world.setBlock(104063, 82, 104064, IEContent.blockMetalDevice2, 7, 3);
+      world.setBlock(104063, 82, 104064, IEContent.blockMetalBarrel, 0, 3);
       TileEntity barrelRaw = world.getTileEntity(104063, 82, 104064);
       require(barrelRaw instanceof TileEntityMetalBarrel, "IE output barrel missing");
       TileEntityMetalBarrel barrel = (TileEntityMetalBarrel)barrelRaw;
-      barrel.toggleSide(0);
-      barrel.toggleSide(0);
+      barrel.sideConfig[0] = ISideConfig.INPUT;
       barrel.markDirty();
       require(barrel.canFill(ForgeDirection.DOWN, FluidRegistry.getFluid("diesel")), "barrel bottom not configured as input");
       world.setBlock(104062, 80, 104064, Blocks.chest, 0, 3);
@@ -393,8 +394,7 @@ public final class HydrotreaterMultiblockProbe {
          }
 
          require(
-            world.setBlock(
-               broken.x, broken.y, broken.z, HydrotreaterMaterials.getBlock(entry.getComponent()), HydrotreaterMaterials.getWorldMeta(entry.getComponent()), 3
+            IEParts.place(world, broken.x, broken.y, broken.z, HydrotreaterMaterials.getBlock(entry.getComponent()), HydrotreaterMaterials.getWorldMeta(entry.getComponent()), 3
             ),
             "replace broken fixture material"
          );
@@ -419,7 +419,7 @@ public final class HydrotreaterMultiblockProbe {
 
       for (HydrotreaterStructure.Entry entry : HydrotreaterStructure.getEntries()) {
          HydrotreaterStructure.WorldPos p = at(x, y, z, facing, mirror, entry.getPos());
-         world.setBlock(p.x, p.y, p.z, HydrotreaterMaterials.getBlock(entry.getComponent()), HydrotreaterMaterials.getWorldMeta(entry.getComponent()), 3);
+         IEParts.place(world, p.x, p.y, p.z, HydrotreaterMaterials.getBlock(entry.getComponent()), HydrotreaterMaterials.getWorldMeta(entry.getComponent()), 3);
       }
    }
 

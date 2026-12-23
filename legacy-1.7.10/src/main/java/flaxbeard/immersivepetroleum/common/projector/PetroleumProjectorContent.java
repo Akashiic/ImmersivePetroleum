@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.projector;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -38,9 +38,9 @@ public final class PetroleumProjectorContent {
                      'I',
                      "ingotIron",
                      'L',
-                     new ItemStack(IEContent.blockMetalDevice2, 1, 3),
+                     IEParts.stack("lantern"),
                      'W',
-                     new ItemStack(IEContent.blockWoodenDecoration, 1, 0)
+                     "plankTreatedWood"
                   }
                )
             );

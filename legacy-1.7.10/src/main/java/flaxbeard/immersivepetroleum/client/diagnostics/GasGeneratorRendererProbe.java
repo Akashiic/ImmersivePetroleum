@@ -98,7 +98,7 @@ public final class GasGeneratorRendererProbe {
             }
 
             this.renderer
-               .renderDynamic(
+               .renderTileEntityAt(
                   this.visible,
                   this.visible.xCoord - mc.renderViewEntity.posX,
                   this.visible.yCoord - mc.renderViewEntity.posY,
@@ -134,7 +134,7 @@ public final class GasGeneratorRendererProbe {
          for (boolean active : new boolean[]{false, true}) {
             this.visible.setPlacementFacing(facing);
             applyClientActive(this.visible, active);
-            this.renderer.renderDynamic(this.visible, -20000.0, 0.0, 0.0, partial);
+            this.renderer.renderTileEntityAt(this.visible, -20000.0, 0.0, 0.0, partial);
             this.validatedDraws++;
          }
       }

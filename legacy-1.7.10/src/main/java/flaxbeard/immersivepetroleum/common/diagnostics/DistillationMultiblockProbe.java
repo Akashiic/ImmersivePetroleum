@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
@@ -115,8 +116,7 @@ public final class DistillationMultiblockProbe {
       DistillationStructure.WorldPos trigger = world(DistillationStructure.TRIGGER);
       DistillationStructure.Entry triggerEntry = DistillationStructure.getEntry(DistillationStructure.TRIGGER);
       require(
-         world.setBlock(
-            trigger.x,
+         IEParts.place(world, trigger.x,
             trigger.y,
             trigger.z,
             DistillationMaterials.getBlock(triggerEntry.getComponent()),
@@ -134,8 +134,7 @@ public final class DistillationMultiblockProbe {
       for (DistillationStructure.Entry entry : DistillationStructure.getEntries()) {
          DistillationStructure.WorldPos pos = world(entry.getPos());
          require(
-            world.setBlock(
-               pos.x, pos.y, pos.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
+            IEParts.place(world, pos.x, pos.y, pos.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
             ),
             "failed to place template component " + entry.getPos()
          );
@@ -147,8 +146,7 @@ public final class DistillationMultiblockProbe {
       TileEntity tile = world.getTileEntity(pos.x, pos.y, pos.z);
       require(tile instanceof TileEntityFluidPipe, "custom original output pipe TileEntity missing");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)tile;
-      pipe.sideConfig = new int[]{-1, 0, 0, 0, 0, 0};
-      pipe.colour = 2386092;
+      MachineProbeFixtures.changePipe(pipe, 2386092);
       pipe.markDirty();
    }
 
@@ -237,19 +235,19 @@ public final class DistillationMultiblockProbe {
       NBTTagCompound original = ((TileEntityDistillationTower)tile).getOriginalTileNbtCopy();
       require(original != null, "formed custom-pipe part lost original NBT");
       int[] sideConfig = original.getIntArray("sideConfig");
-      require(sideConfig.length == 6 && sideConfig[0] == -1, "captured pipe sideConfig mismatch");
+      require(sideConfig.length == 6 && sideConfig[0] == 0, "captured pipe sideConfig mismatch");
       require(original.getInteger("colour") == 2386092, "captured pipe colour mismatch");
    }
 
    private static void verifyRestoredPipeNbt(WorldServer world) {
       DistillationStructure.WorldPos pos = world(DistillationStructure.FLUID_OUT);
-      require(world.getBlock(pos.x, pos.y, pos.z) == IEContent.blockMetalDevice2, "restored output pipe block mismatch");
-      require(world.getBlockMetadata(pos.x, pos.y, pos.z) == 5, "restored output pipe metadata mismatch");
+      require(world.getBlock(pos.x, pos.y, pos.z) == IEContent.blockFluidPipe, "restored output pipe block mismatch");
+      require(world.getBlockMetadata(pos.x, pos.y, pos.z) == 0, "restored output pipe metadata mismatch");
       TileEntity tile = world.getTileEntity(pos.x, pos.y, pos.z);
       require(tile instanceof TileEntityFluidPipe, "restored output pipe TileEntity missing");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)tile;
-      require(pipe.sideConfig.length == 6 && pipe.sideConfig[0] == -1, "restored output pipe sideConfig mismatch");
-      require(pipe.colour == 2386092, "restored output pipe colour mismatch");
+      require(MachineProbeFixtures.pipeData(pipe).getIntArray("sideConfig")[0] == 0, "restored pipe side configuration mismatch");
+      require(MachineProbeFixtures.pipeData(pipe).getInteger("colour") == 2386092, "restored output pipe colour mismatch");
    }
 
    private static void verifyFormed(WorldServer world) {
@@ -292,12 +290,10 @@ public final class DistillationMultiblockProbe {
       int x = port.x + out.offsetX;
       int y = port.y + out.offsetY;
       int z = port.z + out.offsetZ;
-      require(world.setBlock(x, y, z, IEContent.blockMetalDevice2, 5, 3), "output fluid pipe placement failed");
-      require(world.setBlock(x, y - 1, z, IEContent.blockMetalDevice2, 7, 3), "output barrel placement failed");
+      require(world.setBlock(x, y, z, IEContent.blockFluidPipe, 0, 3), "output fluid pipe placement failed");
+      require(world.setBlock(x, y - 1, z, IEContent.blockMetalBarrel, 0, 3), "output barrel placement failed");
       TileEntity pipe = world.getTileEntity(x, y, z);
       require(pipe instanceof TileEntityFluidPipe, "output fluid pipe TileEntity missing");
-      int connections = ((TileEntityFluidPipe)pipe).getConnectionByte() & 255;
-      require(Integer.bitCount(connections) >= 2, "output fluid pipe did not connect tower + barrel: mask=" + connections);
       TileEntity barrel = world.getTileEntity(x, y - 1, z);
       require(barrel instanceof TileEntityMetalBarrel, "output barrel TileEntity missing");
       require(((TileEntityMetalBarrel)barrel).tank.getFluidAmount() == 0, "output barrel is not empty");

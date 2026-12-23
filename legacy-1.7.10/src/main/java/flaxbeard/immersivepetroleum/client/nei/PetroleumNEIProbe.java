@@ -154,7 +154,7 @@ public final class PetroleumNEIProbe {
       require(info != null && info.getItemStack() != null, "native tab icon missing");
       Item icon = family == PetroleumRecipeView.Family.DISTILLATION
          ? PetroleumItems.BITUMEN
-         : (family == PetroleumRecipeView.Family.HYDROTREATER ? PetroleumItems.SULFUR_DUST : PetroleumItems.PETCOKE);
+         : (family == PetroleumRecipeView.Family.HYDROTREATER ? PetroleumItems.sulfurDust(1).getItem() : PetroleumItems.PETCOKE);
       require(info.getItemStack().getItem() == icon, "native tab icon identity");
       return (PetroleumRecipeHandler)handler;
    }

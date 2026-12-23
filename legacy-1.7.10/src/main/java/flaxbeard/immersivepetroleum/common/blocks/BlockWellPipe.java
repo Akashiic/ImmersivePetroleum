@@ -35,7 +35,7 @@ public final class BlockWellPipe extends BlockContainer {
    /** Upstream well_pipe model: pipe end on top/bottom, IE concrete sides (cracked when broken). */
    @SideOnly(Side.CLIENT)
    public void registerBlockIcons(IIconRegister register) {
-      this.blockIcon = register.registerIcon("immersiveengineering:stoneDecoration_concrete");
+      this.blockIcon = register.registerIcon("immersiveengineering:stone_decoration/concrete/concrete0");
       this.top = register.registerIcon("immersivepetroleum:well_pipe_top");
       this.cracked = register.registerIcon("immersivepetroleum:concrete_cracked");
    }

@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.flarestack;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
 import com.mojang.authlib.GameProfile;
@@ -126,11 +127,11 @@ public final class FlarestackProbe {
       grid.setInventorySlotContents(1, new ItemStack(Items.flint_and_steel));
 
       for (int i : new int[]{3, 5}) {
-         grid.setInventorySlotContents(i, new ItemStack(IEContent.itemMaterial, 1, 12));
+         grid.setInventorySlotContents(i, IEParts.stack("component_steel"));
       }
 
-      grid.setInventorySlotContents(4, new ItemStack(IEContent.blockMetalDevice2, 1, 6));
-      grid.setInventorySlotContents(7, new ItemStack(IEContent.blockMetalDevice2, 1, 5));
+      grid.setInventorySlotContents(4, IEParts.stack("fluid_placer"));
+      grid.setInventorySlotContents(7, new ItemStack(IEContent.blockFluidPipe, 1, 0));
       ItemStack recipe = CraftingManager.getInstance().findMatchingRecipe(grid, w);
       require(recipe != null && recipe.getItem() == Item.getItemFromBlock(PetroleumFlarestackContent.BLOCK_FLARESTACK), "survival recipe");
       FakePlayer p = player(w);
@@ -142,7 +143,7 @@ public final class FlarestackProbe {
          "port or whitelist bypass"
       );
       require(t.fill(ForgeDirection.DOWN, fuel(1000), false) == 250 && t.getAmount() == 0, "fill simulation");
-      require(w.setBlock(100079, 79, 100000, IEContent.blockMetalDevice2, 5, 3), "native pipe placement");
+      require(w.setBlock(100079, 79, 100000, IEContent.blockFluidPipe, 0, 3), "native pipe placement");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)w.getTileEntity(100079, 79, 100000);
       int accepted = pipe.fill(ForgeDirection.DOWN, fuel(1000), true);
       require(accepted > 0 && t.getAmount() == accepted, "native pipe exact admission");
@@ -152,7 +153,7 @@ public final class FlarestackProbe {
       w.setBlockToAir(100079, 79, 100000);
       step(w, t);
       require(t.getAmount() == 250 && !t.isActive(), "default no-signal disposal");
-      p.inventory.setInventorySlotContents(0, new ItemStack(IEContent.itemTool, 1, 0));
+      p.inventory.setInventorySlotContents(0, IEParts.stack("hammer"));
       p.setPosition(100179.0, 80.0, 100000.0);
       require(!PetroleumFlarestackContent.BLOCK_FLARESTACK.onBlockActivated(w, 100079, 81, 100000, p, 1, 0.5F, 0.5F, 0.5F), "distance authority");
       p.setPosition(100079.5, 80.0, 100002.0);

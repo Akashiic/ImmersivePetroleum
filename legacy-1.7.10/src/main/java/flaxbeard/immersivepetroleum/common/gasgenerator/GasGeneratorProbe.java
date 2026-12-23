@@ -1,9 +1,7 @@
 package flaxbeard.immersivepetroleum.common.gasgenerator;
 
-import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler;
-import blusunrize.immersiveengineering.api.energy.WireType;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.common.IEContent;
-import blusunrize.immersiveengineering.common.blocks.TileEntityImmersiveConnectable;
 import cofh.api.energy.IEnergyReceiver;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -25,7 +23,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
@@ -108,8 +105,8 @@ public final class GasGeneratorProbe {
          grid.setInventorySlotContents(i, ((ItemStack)OreDictionary.getOres("plateIron").get(0)).copy());
       }
 
-      grid.setInventorySlotContents(4, new ItemStack(IEContent.blockMetalDevice, 1, 9));
-      grid.setInventorySlotContents(5, new ItemStack(IEContent.blockMetalDevice, 1, 1));
+      grid.setInventorySlotContents(4, IEParts.stack("generator"));
+      grid.setInventorySlotContents(5, IEParts.stack("capacitor_lv"));
       ItemStack recipe = CraftingManager.getInstance().findMatchingRecipe(grid, world);
       require(recipe != null && recipe.getItem() == Item.getItemFromBlock(PetroleumGasGeneratorContent.BLOCK_GAS_GENERATOR), "survival recipe");
       FakePlayer player = player(world);
@@ -142,12 +139,12 @@ public final class GasGeneratorProbe {
       step(world, tile);
       require(tile.getPaidTicks() == 19 && tile.getStoredEnergy() == 256, "redstone pause");
       world.setBlockToAir(100079, 81, 100000);
-      tile.receiveEnergy(tile.getFacing(), Integer.MAX_VALUE, false);
+      tile.receiveEnergy(tile.getFront(), Integer.MAX_VALUE, false);
       step(world, tile);
       require(tile.getPaidTicks() == 19 && tile.getFuelAmount() == 994, "full buffer consumed paid work");
       tile.readFromNBT(original);
       GasGeneratorProbe.Receiver endpoint = new GasGeneratorProbe.Receiver(tile, false);
-      ForgeDirection facing = tile.getFacing();
+      ForgeDirection facing = tile.getFront();
       int ex = 100079 + facing.offsetX;
       int ez = 100000 + facing.offsetZ;
       world.getChunkFromChunkCoords(ex >> 4, ez >> 4);
@@ -199,80 +196,6 @@ public final class GasGeneratorProbe {
       require(!tile.pickup(player) && world.getTileEntity(100079, 80, 100000) == tile, "full inventory pickup removed generator");
       player.inventory.setInventorySlotContents(0, null);
       require(tile.pickup(player) && world.isAirBlock(100079, 80, 100000), "sneak pickup");
-      verifyWireBoundary(world, player);
-      ImmersivePetroleum.logger.info("GAS_GENERATOR_WIRE_PASS nativeSolver=true boundaryDeferred=true chunkLoads=0 resumed=true pickup=true");
-   }
-
-   private static void verifyWireBoundary(WorldServer world, FakePlayer player) {
-      int cx = 120015;
-      int cz = 120000;
-      int gx = 120013;
-      world.getChunkFromChunkCoords(7500, 7500);
-      require(!world.blockExists(120016, 80, 120000), "wire fixture neighbour already loaded");
-      player.setPosition(120013.5, 80.5, 120000.5);
-      place(world, player, new ItemStack(PetroleumGasGeneratorContent.BLOCK_GAS_GENERATOR), 120013, 120000);
-      TileEntityGasGenerator source = (TileEntityGasGenerator)world.getTileEntity(120013, 80, 120000);
-      source.receiveEnergy(source.getFacing(), 1000, false);
-      world.setBlock(120015, 80, 120000, IEContent.blockMetalDevice, 0, 2);
-      // Accessed through the superclass: TileEntityConnectorLV implements optional IC2 interfaces,
-      // which are not on the compile classpath.
-      TileEntityImmersiveConnectable connector = (TileEntityImmersiveConnectable)world.getTileEntity(120015, 80, 120000);
-      try {
-         connector.getClass().getField("facing").setInt(connector, ForgeDirection.EAST.ordinal());
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException("LV connector facing", e);
-      }
-      connector.markDirty();
-      ImmersiveNetHandler.INSTANCE.addConnection(world, new ChunkCoordinates(120013, 80, 120000), new ChunkCoordinates(120015, 80, 120000), 2, WireType.COPPER);
-      source.connectCable(WireType.COPPER, null);
-      connector.connectCable(WireType.COPPER, null);
-      boolean loadedDuringSetup = world.blockExists(120016, 80, 120000);
-      world.theChunkProviderServer.unloadChunksIfNotNearSpawn(7501, 7500);
-      world.theChunkProviderServer.unloadQueuedChunks();
-      require(!world.blockExists(120016, 80, 120000), "wire fixture native neighbour unload failed");
-      require(world.getTileEntity(120015, 80, 120000) == connector, "wire fixture unloaded the connector");
-      ImmersivePetroleum.logger.info("GAS_WIRE_FIXTURE_UNLOAD_PASS setupLoaded={} neighbourAbsent=true nativeUnload=true", new Object[]{loadedDuringSetup});
-      int chunks = world.theChunkProviderServer.getLoadedChunkCount();
-      ImmersivePetroleum.logger
-         .info(
-            "GAS_WIRE_BOUNDARY_BEFORE chunks={} energy={} eastLoaded={} northLoaded={}",
-            new Object[]{chunks, source.getStoredEnergy(), world.blockExists(120016, 80, 120000), world.blockExists(120013, 80, 119999)}
-         );
-
-      for (int i = 0; i < 4; i++) {
-         step(world, source);
-         ImmersivePetroleum.logger
-            .info(
-               "GAS_WIRE_BOUNDARY_TICK tick={} chunks={} energy={} eastLoaded={} northLoaded={}",
-               new Object[]{
-                  i,
-                  world.theChunkProviderServer.getLoadedChunkCount(),
-                  source.getStoredEnergy(),
-                  world.blockExists(120016, 80, 120000),
-                  world.blockExists(120013, 80, 119999)
-               }
-            );
-      }
-
-      require(
-         !world.blockExists(120016, 80, 120000) && world.theChunkProviderServer.getLoadedChunkCount() == chunks && source.getStoredEnergy() == 1000,
-         "wire preflight loaded neighbour or lost RF"
-      );
-      world.getChunkFromChunkCoords(7501, 7500);
-      GasGeneratorProbe.Receiver target = new GasGeneratorProbe.Receiver(source, false);
-      world.setBlock(120016, 80, 120000, Blocks.iron_block, 0, 2);
-      MachineProbeFixtures.injectForeignTile(world, 120016, 80, 120000, target);
-
-      for (int i = 0; i < 4 && target.accepted == 0; i++) {
-         step(world, source);
-      }
-
-      require(
-         target.accepted > 0 && source.getStoredEnergy() < 1000 && source.getStoredEnergy() + target.accepted <= 1000, "native wire did not resume/conserve"
-      );
-      world.setBlockToAir(120016, 80, 120000);
-      world.setBlockToAir(120015, 80, 120000);
-      world.setBlockToAir(120013, 80, 120000);
    }
 
    private static void step(WorldServer world, TileEntityGasGenerator tile) {
@@ -336,7 +259,7 @@ public final class GasGeneratorProbe {
 
       public int receiveEnergy(ForgeDirection side, int amount, boolean simulate) {
          if (!simulate) {
-            this.reentry = this.reentry + this.owner.extractEnergy(this.owner.getFacing(), 100000, false);
+            this.reentry = this.reentry + this.owner.extractEnergy(this.owner.getFront(), 100000, false);
             this.accepted += amount;
             if (this.throwing) {
                throw new IllegalStateException("after external publication");

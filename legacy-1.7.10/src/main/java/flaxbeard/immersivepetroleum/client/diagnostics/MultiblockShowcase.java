@@ -7,6 +7,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import flaxbeard.immersivepetroleum.common.machine.coker.CokerMaterials;
 import flaxbeard.immersivepetroleum.common.machine.coker.CokerStructure;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickMaterials;
@@ -356,7 +357,7 @@ public final class MultiblockShowcase {
             ItemStack stack = (ItemStack)stackFor.invoke(null, component);
             Block block = Block.getBlockFromItem(stack.getItem());
             int meta = worldMeta != null ? (Integer)worldMeta.invoke(null, component) : stack.getItem().getMetadata(stack.getItemDamage());
-            world.setBlock(x, y, z, block, meta, 3);
+            IEParts.place(world, x, y, z, block, meta, 3);
             this.placed.add(new int[]{x, y, z});
             b[0] = Math.min(b[0], x);
             b[1] = Math.min(b[1], y);

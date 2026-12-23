@@ -1,0 +1,12 @@
+Lancha a Motor
+Surfando nas Ondas
+<&speedboat0>A Lancha a Motor é uma evolução direta do barco de madeira comum. O motor usa os mesmos combustíveis do <link;immersivepetroleum:portable_generator;Gerador Portátil> e dá à lancha um ganho enorme de velocidade em relação a remar. O combustível pode ser colocado no tanque com qualquer recipiente portátil de fluido, como um balde ou um <link;jerrycan;Galão>.<np>
+O combustível é consumido a uma taxa constante enquanto o motor está ligado, indo para frente ou para trás. Segurar a tecla de pulo aumenta a velocidade da lancha, ao custo de mais consumo e de um raio de curva maior.
+
+Como outros equipamentos, a Lancha a Motor pode ser modificada na <link;engineers_workbench;Bancada do Engenheiro>.<np>
+<&speedboat1>
+O §2Tanque de Combustível Expandido§r permite que a lancha carregue o dobro de combustível.
+<&speedboat2>Um par de §2Lemes de Manobra§r faz a lancha mudar de direção muito mais rápido, melhorando bastante a dirigibilidade. Com essa melhoria, o raio de curva diminui de forma impressionante.
+<&speedboat3>Navegar em regiões frias vira tarefa trivial com a §2Proa Quebra-Gelo§r, que deixa a lancha abrir caminho pelo gelo. Além disso, a Proa Quebra-Gelo faz a lancha causar dano aos monstros em que bater.
+<&speedboat4>Se você quer explorar além deste mundo, ou só deixar a lancha mais resistente, considere instalar um §2Casco Reforçado§r. O casco de aço dá mais vida e resistência ao fogo à lancha, permitindo navegar pelos vastos lagos de lava do Nether.
+<&speedboat5>Equipar a lancha com um par de §2Remos de Emergência§r faz com que ficar sem combustível não seja mais o desastre de antes. Com o tanque vazio, você pode remar como num barco comum.

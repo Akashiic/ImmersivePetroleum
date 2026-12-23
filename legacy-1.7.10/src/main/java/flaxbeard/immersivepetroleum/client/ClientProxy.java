@@ -4,7 +4,6 @@ import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
 import flaxbeard.immersivepetroleum.client.diagnostics.MultiblockShowcase;
-import flaxbeard.immersivepetroleum.client.diagnostics.CatalystRefineryClientProbe;
 import flaxbeard.immersivepetroleum.client.diagnostics.CokerUnitRendererProbe;
 import flaxbeard.immersivepetroleum.client.diagnostics.DerrickRendererProbe;
 import flaxbeard.immersivepetroleum.client.diagnostics.DistillationRendererProbe;
@@ -89,12 +88,8 @@ public final class ClientProxy extends CommonProxy {
       GasGeneratorClient.register();
       FlarestackClient.register();
       LegacyMaterialClient.register();
-      if ("smoke".equals(System.getProperty("immersivepetroleum.catalystRefineryClientProbe", "").trim())) {
-         CatalystRefineryClientProbe.register();
-      }
 
       MultiblockShowcase.registerIfRequested();
-      flaxbeard.immersivepetroleum.client.diagnostics.ManualShowcase.registerIfRequested();
       TileRenderCokerUnit cokerRenderer = new TileRenderCokerUnit();
       ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCokerUnit.class, cokerRenderer);
       if ("smoke".equals(System.getProperty("immersivepetroleum.cokerRendererProbe", "").trim())) {

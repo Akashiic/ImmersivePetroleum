@@ -5,6 +5,8 @@ import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBucketWheel
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityCrusher;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityExcavator;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMultiblockPart;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.machine.Cell;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.machine.TileEntityMachine;
 import flaxbeard.immersivepetroleum.common.machine.pumpjack.PumpjackStructure;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityPumpjack;
 import java.util.Collections;
@@ -15,6 +17,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public final class LubricationMachines {
+   /** Where the lubricator stands, in the layout of the machine */
+   private static final Cell CRUSHER_PLACE = new Cell(2, 0, -1);
+   private static final Cell EXCAVATOR_PLACE = new Cell(3, 0, 1);
    private static final Set<TileEntity> DISPATCHING = Collections.newSetFromMap(new IdentityHashMap<>());
 
    private LubricationMachines() {
@@ -26,7 +31,16 @@ public final class LubricationMachines {
 
    public static LubricationMachines.Target resolve(World world, int x, int y, int z) {
       TileEntity raw = loadedTile(world, x, y, z);
-      if (!(raw instanceof TileEntityMultiblockPart)) {
+      if (raw instanceof TileEntityMachine) {
+         TileEntityMachine machine = ((TileEntityMachine)raw).master();
+         if (machine == null || machine.isInvalid()) {
+            return null;
+         } else if (machine instanceof TileEntityCrusher) {
+            return new LubricationMachines.Target(machine, "crusher");
+         } else {
+            return machine instanceof TileEntityExcavator ? new LubricationMachines.Target(machine, "excavator") : null;
+         }
+      } else if (!(raw instanceof TileEntityMultiblockPart)) {
          return null;
       } else {
          TileEntityMultiblockPart part = (TileEntityMultiblockPart)raw;
@@ -46,18 +60,12 @@ public final class LubricationMachines {
                      || master.offset[2] != 0
                      || master.mirrored != part.mirrored) {
                      return null;
-                  } else if (master instanceof TileEntityPumpjack
-                     && ((TileEntityPumpjack)master).isMasterPart()
-                     && !((TileEntityPumpjack)master).isTransactionQuarantined()
-                     && ((TileEntityPumpjack)master).facing == ((TileEntityPumpjack)part).facing) {
-                     return new LubricationMachines.Target(master, "pumpjack");
-                  } else if (master instanceof TileEntityCrusher && master.pos == 17 && ((TileEntityCrusher)master).facing == ((TileEntityCrusher)part).facing) {
-                     return new LubricationMachines.Target(master, "crusher");
                   } else {
-                     return master instanceof TileEntityExcavator
-                           && master.pos == 4
-                           && ((TileEntityExcavator)master).facing == ((TileEntityExcavator)part).facing
-                        ? new LubricationMachines.Target(master, "excavator")
+                     return master instanceof TileEntityPumpjack
+                           && ((TileEntityPumpjack)master).isMasterPart()
+                           && !((TileEntityPumpjack)master).isTransactionQuarantined()
+                           && ((TileEntityPumpjack)master).facing == ((TileEntityPumpjack)part).facing
+                        ? new LubricationMachines.Target(master, "pumpjack")
                         : null;
                   }
                } else {
@@ -96,30 +104,21 @@ public final class LubricationMachines {
                PumpjackStructure.WorldPos p = PumpjackStructure.toWorldOffset(
                   master.xCoord, master.yCoord, master.zCoord, f, master.mirrored, 3, 0, 4
                );
-               return new LubricationMachines.Placement(p.x, p.y, p.z, PumpjackStructure.lateralRight(f, master.mirrored).getOpposite());
+               // This pumpjack counts its depth away from the front, so its facing and mirroring are the opposite of the layout's
+               return new LubricationMachines.Placement(
+                  p.x, p.y, p.z, PumpjackStructure.lateralRight(f, master.mirrored).getOpposite(), f.getOpposite(), !master.mirrored
+               );
             }
          } else {
-            ForgeDirection f = ForgeDirection.getOrientation(
-               master instanceof TileEntityCrusher ? ((TileEntityCrusher)master).facing : ((TileEntityExcavator)master).facing
-            );
-            if (!horizontal(f)) {
+            TileEntityMachine machine = (TileEntityMachine)master;
+            ForgeDirection front = ForgeDirection.getOrientation(machine.facing);
+            if (!horizontal(front)) {
                return null;
-            } else if (master instanceof TileEntityCrusher) {
-               return new LubricationMachines.Placement(
-                  master.xCoord + f.offsetX * 2, master.yCoord, master.zCoord + f.offsetZ * 2, f.getOpposite()
-               );
             } else {
-               ForgeDirection side = left(f);
-               if (master.mirrored) {
-                  side = side.getOpposite();
-               }
-
-               return new LubricationMachines.Placement(
-                  master.xCoord - f.offsetX * 4 + side.offsetX * 2,
-                  master.yCoord - 1,
-                  master.zCoord - f.offsetZ * 4 + side.offsetZ * 2,
-                  side.getOpposite()
-               );
+               boolean crusher = master instanceof TileEntityCrusher;
+               Cell place = machine.toWorld(crusher ? CRUSHER_PLACE : EXCAVATOR_PLACE);
+               ForgeDirection facing = crusher ? front.getOpposite() : (master.mirrored ? left(front).getOpposite() : left(front));
+               return new LubricationMachines.Placement(place.x, place.y, place.z, facing, front, master.mirrored);
             }
          }
       }
@@ -136,34 +135,7 @@ public final class LubricationMachines {
    }
 
    public static TileEntityBucketWheel wheel(LubricationMachines.Target target) {
-      if (target != null && target.master instanceof TileEntityExcavator) {
-         TileEntityExcavator master = (TileEntityExcavator)target.master;
-         ForgeDirection f = ForgeDirection.getOrientation(master.facing);
-         if (!horizontal(f)) {
-            return null;
-         } else {
-            TileEntity raw = loadedTile(
-               master.getWorldObj(), master.xCoord - 4 * f.offsetX, master.yCoord, master.zCoord - 4 * f.offsetZ
-            );
-            if (!(raw instanceof TileEntityBucketWheel)) {
-               return null;
-            } else {
-               TileEntityBucketWheel wheel = (TileEntityBucketWheel)raw;
-               return !wheel.isInvalid()
-                     && wheel.formed
-                     && wheel.pos == 24
-                     && wheel.offset != null
-                     && wheel.offset.length == 3
-                     && wheel.offset[0] == 0
-                     && wheel.offset[1] == 0
-                     && wheel.offset[2] == 0
-                  ? wheel
-                  : null;
-            }
-         }
-      } else {
-         return null;
-      }
+      return target != null && target.master instanceof TileEntityExcavator ? ((TileEntityExcavator)target.master).getWheel() : null;
    }
 
    public static boolean isActive(LubricationMachines.Target target) {
@@ -172,8 +144,7 @@ public final class LubricationMachines {
       } else if (target.master instanceof TileEntityPumpjack) {
          return ((TileEntityPumpjack)target.master).active;
       } else if (target.master instanceof TileEntityCrusher) {
-         TileEntityCrusher crusher = (TileEntityCrusher)target.master;
-         return crusher.active && crusher.hasPower && crusher.process > 0 || crusher.mobGrinding && crusher.grindingTimer > 0;
+         return ((TileEntityCrusher)target.master).active;
       } else {
          TileEntityBucketWheel wheel = wheel(target);
          return wheel != null && wheel.active;
@@ -227,17 +198,62 @@ public final class LubricationMachines {
       }
    }
 
+   /** Lets lubricant drip from one of the two ends of the pipes */
+   public static void drip(LubricationMachines.Target target) {
+      LubricationMachines.Placement place = getPlacement(target);
+      if (place != null) {
+         World world = target.master.getWorldObj();
+         boolean second = world.rand.nextFloat() > 0.5F;
+         boolean along = place.facing.offsetX != 0;
+         boolean positive = place.facing.offsetX + place.facing.offsetZ > 0;
+         boolean crusher = target.kind.equals("crusher");
+         double forward;
+         double height;
+         double side;
+         if (crusher) {
+            forward = second ? 1.0 : 2.5;
+            height = second ? 3.0 : 1.3;
+            side = second ? 1.65 : -0.1;
+         } else if (target.kind.equals("pumpjack")) {
+            forward = second ? 1.7 : 2.5;
+            height = second ? 2.9 : 2.25;
+            side = second ? -1.5 : -0.15;
+         } else {
+            forward = second ? 0.9 : 1.2;
+            height = second ? 0.8 : 0.5;
+            side = second ? 1.75 : -0.5;
+         }
+
+         if (!positive) {
+            forward = 1.0 - forward;
+         }
+
+         if (!(!along ^ (crusher ? !positive : positive) ^ !place.mirrored)) {
+            side = 1.0 - side;
+         }
+
+         PetroleumLubricationContent.particles
+            .drips(world, place.x + (along ? forward : side), place.y + height, place.z + (along ? side : forward));
+      }
+   }
+
    public static final class Placement {
       public final int x;
       public final int y;
       public final int z;
+      /** Where the lubricator looks to */
       public final ForgeDirection facing;
+      /** The front of the machine, and whether it is mirrored, as in the layouts of the original */
+      public final ForgeDirection front;
+      public final boolean mirrored;
 
-      Placement(int x, int y, int z, ForgeDirection facing) {
+      Placement(int x, int y, int z, ForgeDirection facing, ForgeDirection front, boolean mirrored) {
          this.x = x;
          this.y = y;
          this.z = z;
          this.facing = facing;
+         this.front = front;
+         this.mirrored = mirrored;
       }
    }
 

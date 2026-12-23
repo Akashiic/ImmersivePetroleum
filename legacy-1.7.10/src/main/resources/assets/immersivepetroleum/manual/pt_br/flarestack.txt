@@ -1,0 +1,7 @@
+Queimador de Excedentes
+Queima Seus Problemas
+<&flarestack0>O queimador de excedentes descarta qualquer fluido combustível bombeado na porta de entrada da base, queimando-o num jato de chama.
+
+A chama piloto do queimador fica sempre acesa, e ficar em cima dele causa dano por queimadura.<np>
+A taxa de queima é proporcional à força do sinal de redstone aplicado, com taxa máxima de 250mB/t. Esse comportamento pode ser invertido com a Chave de Fenda do Engenheiro.<np>
+Abaixo está a lista de fluidos que o queimador pode queimar<np>§lConexões§r: O fluido combustível entra pela porta de baixo. Agache e bata com o Martelo de Engenheiro para inverter a resposta à redstone.

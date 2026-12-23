@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.projector;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import java.util.function.BooleanSupplier;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -36,6 +37,7 @@ public final class ProjectorPlacement {
             } else if (!world.setBlock(x, y, z, block, metadata, 2)) {
                return false;
             } else {
+               IEParts.raiseSlab(world, x, y, z, block);
                ProjectorPlacement.OwnedCell own = new ProjectorPlacement.OwnedCell(world, block, metadata, x, y, z, prior, priorMeta);
 
                try {

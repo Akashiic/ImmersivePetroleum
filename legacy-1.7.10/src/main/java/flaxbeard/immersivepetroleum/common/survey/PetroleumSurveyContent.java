@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.survey;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.common.IEContent;
 import cpw.mods.fml.common.registry.GameRegistry;
 import flaxbeard.immersivepetroleum.common.blocks.BlockSeismicSurvey;
@@ -31,32 +32,25 @@ public final class PetroleumSurveyContent {
          if (!registered) {
             throw new IllegalStateException("register survey content first");
          } else {
-            String[] materials = IEContent.itemMaterial.getSubNames();
-            if (materials.length > 11 && "gunpartBarrel".equals(materials[7]) && "gunpartHammer".equals(materials[10]) && "componentIron".equals(materials[11])
-               )
-             {
-               GameRegistry.addRecipe(
-                  new ItemStack(BLOCK_SEISMIC_SURVEY),
-                  new Object[]{
-                     "SBH",
-                     "SBS",
-                     "MLM",
-                     'S',
-                     new ItemStack(IEContent.blockMetalDecoration, 1, 1),
-                     'B',
-                     new ItemStack(IEContent.itemMaterial, 1, 7),
-                     'H',
-                     new ItemStack(IEContent.itemMaterial, 1, 10),
-                     'M',
-                     new ItemStack(IEContent.itemMaterial, 1, 11),
-                     'L',
-                     new ItemStack(IEContent.blockMetalDecoration, 1, 7)
-                  }
-               );
-               recipes = true;
-            } else {
-               throw new IllegalStateException("unsupported IE seismic recipe materials");
-            }
+            GameRegistry.addRecipe(
+               new ItemStack(BLOCK_SEISMIC_SURVEY),
+               new Object[]{
+                  "SBH",
+                  "SBS",
+                  "MLM",
+                  'S',
+                  IEParts.stack("steel_scaffolding_standard"),
+                  'B',
+                  IEParts.stack("gunpart_barrel"),
+                  'H',
+                  IEParts.stack("gunpart_hammer"),
+                  'M',
+                  IEParts.stack("component_iron"),
+                  'L',
+                  IEParts.stack("light_engineering")
+               }
+            );
+            recipes = true;
          }
       }
    }

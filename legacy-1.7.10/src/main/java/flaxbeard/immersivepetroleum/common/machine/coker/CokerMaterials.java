@@ -2,8 +2,7 @@ package flaxbeard.immersivepetroleum.common.machine.coker;
 
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIESlab;
-import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
-import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -18,9 +17,9 @@ public final class CokerMaterials {
          case REDSTONE_ENGINEERING:
             return IEContent.blockMetalDecoration2;
          case STEEL_GRATING_SLAB_TOP:
-            return PetroleumBlocks.STEEL_GRATING_SLAB;
+            return IEContent.blockScaffoldingSlabs;
          case FLUID_PIPE:
-            return IEContent.blockMetalDevice2;
+            return IEContent.blockFluidPipe;
          case CONCRETE:
          case CONCRETE_TILE:
             return IEContent.blockStoneDecoration;
@@ -40,9 +39,9 @@ public final class CokerMaterials {
          case REDSTONE_ENGINEERING:
             return 3;
          case STEEL_GRATING_SLAB_TOP:
-            return 8;
+            return IEParts.GRATE_TOP;
          case FLUID_PIPE:
-            return 5;
+            return 0;
          case CONCRETE:
             return 4;
          case CONCRETE_TILE:
@@ -68,7 +67,7 @@ public final class CokerMaterials {
    }
 
    public static ItemStack stackFor(CokerStructure.Component c) {
-      return new ItemStack(getBlock(c), 1, c == CokerStructure.Component.STEEL_GRATING_SLAB_TOP ? 0 : getWorldMeta(c));
+      return new ItemStack(getBlock(c), 1, getWorldMeta(c));
    }
 
    public static ItemStack stackForCanonicalIndex(int index) {
@@ -83,7 +82,9 @@ public final class CokerMaterials {
          && world.getBlockMetadata(p.x, p.y, p.z) == getWorldMeta(c)) {
          TileEntity tile = world.getTileEntity(p.x, p.y, p.z);
          if (c == CokerStructure.Component.FLUID_PIPE) {
-            return tile instanceof TileEntityFluidPipe && ((TileEntityFluidPipe)tile).scaffoldCovering == null;
+            return IEParts.isPlainPipe(world, p.x, p.y, p.z);
+         } else if (c == CokerStructure.Component.STEEL_GRATING_SLAB_TOP) {
+            return IEParts.isTopSlab(world, p.x, p.y, p.z);
          } else {
             return c != CokerStructure.Component.STEEL_SLAB_BOTTOM ? tile == null : tile instanceof TileEntityIESlab && ((TileEntityIESlab)tile).slabType == 0;
          }

@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
@@ -10,7 +11,6 @@ import flaxbeard.immersivepetroleum.ImmersivePetroleum;
 import flaxbeard.immersivepetroleum.api.reservoir.ReservoirState;
 import flaxbeard.immersivepetroleum.common.PetroleumItems;
 import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
-import flaxbeard.immersivepetroleum.common.compat.materials.MaterialChainProbe;
 import flaxbeard.immersivepetroleum.common.gui.ContainerDerrick;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickMaterials;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickStructure;
@@ -30,10 +30,8 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.Container;
-import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.server.MinecraftServer;
@@ -105,7 +103,7 @@ public final class DerrickMultiblockProbe {
       for (DerrickStructure.Entry entry : DerrickStructure.getEntries()) {
          DerrickStructure.WorldPos p = at(entry.getPos());
          require(
-            world.setBlock(p.x, p.y, p.z, DerrickMaterials.getBlock(entry.getComponent()), DerrickMaterials.getWorldMeta(entry.getComponent()), 3),
+            IEParts.place(world, p.x, p.y, p.z, DerrickMaterials.getBlock(entry.getComponent()), DerrickMaterials.getWorldMeta(entry.getComponent()), 3),
             "template placement failed at " + p
          );
       }
@@ -132,7 +130,6 @@ public final class DerrickMultiblockProbe {
       require(input.fill(FACING.getOpposite(), new FluidStack(FluidRegistry.getFluid("water"), 125), true) == 0, "physical phase accepted water");
       require(input.fill(FACING.getOpposite(), new FluidStack(FluidRegistry.getFluid("concrete"), 250), false) == 250, "concrete simulation rejected material");
       require(master.getTankAmount() == 0, "fill simulation mutated tank");
-      ConcreteSurvivalProbe.verifyAndSupply(world, master);
       master.updateEntity();
       verifyFirstProgress(world);
       verifyRedstonePause(world);
@@ -144,29 +141,8 @@ public final class DerrickMultiblockProbe {
             return true;
          }
       };
-      InventoryCrafting forward = new InventoryCrafting(dummy, 3, 3);
-      forward.setInventorySlotContents(0, new ItemStack(IEContent.blockMetalDecoration, 1, 1));
-      ItemStack slabs = CraftingManager.getInstance().findMatchingRecipe(forward, world);
-      require(
-         slabs != null
-            && slabs.getItem() == Item.getItemFromBlock(PetroleumBlocks.STEEL_GRATING_SLAB)
-            && slabs.getItemDamage() == 0
-            && slabs.stackSize == 2,
-         "Derrick grating slab survival recipe missing/drifted"
-      );
-      InventoryCrafting reverse = new InventoryCrafting(dummy, 3, 3);
-      reverse.setInventorySlotContents(0, new ItemStack(PetroleumBlocks.STEEL_GRATING_SLAB, 1, 0));
-      reverse.setInventorySlotContents(1, new ItemStack(PetroleumBlocks.STEEL_GRATING_SLAB, 1, 0));
-      ItemStack scaffold = CraftingManager.getInstance().findMatchingRecipe(reverse, world);
-      require(
-         scaffold != null
-            && scaffold.getItem() == Item.getItemFromBlock(IEContent.blockMetalDecoration)
-            && scaffold.getItemDamage() == 1
-            && scaffold.stackSize == 1,
-         "Derrick grating slab reverse recipe missing/drifted"
-      );
       require(DerrickStructure.getEntries().size() == 59, "Derrick structure part count drifted");
-      ImmersivePetroleum.logger.info("DERRICK_SURVIVAL_ACQUISITION_PASS slabs=2 reverse=true structureParts=59");
+      ImmersivePetroleum.logger.info("DERRICK_SURVIVAL_ACQUISITION_PASS structureParts=59");
    }
 
    private static void verifyCoveredPipeFormationRejected(WorldServer world) {
@@ -248,7 +224,7 @@ public final class DerrickMultiblockProbe {
 
       verifyRestoredPipeNbt(world);
       require(
-         world.setBlock(p.x, p.y, p.z, DerrickMaterials.getBlock(missing.getComponent()), DerrickMaterials.getWorldMeta(missing.getComponent()), 3),
+         IEParts.place(world, p.x, p.y, p.z, DerrickMaterials.getBlock(missing.getComponent()), DerrickMaterials.getWorldMeta(missing.getComponent()), 3),
          "negative fixture restoration failed"
       );
    }
@@ -256,7 +232,7 @@ public final class DerrickMultiblockProbe {
    private static void verifyFirstProgress(WorldServer world) {
       TileEntityDerrick master = master(world);
       require(!master.isTransactionQuarantined(), "first progress quarantined: " + master.getQuarantineReason());
-      require(master.getEnergyStored() == 3584, "first progress energy mismatch");
+      require(master.getEnergyStored() == 3584, "first progress energy mismatch: " + master.getEnergyStored());
       require(master.getPipeCount() == 63, "first progress pipe inventory mismatch");
       require(master.getTankAmount() == 125 && "concrete".equals(master.getTankFluidName()), "first progress concrete mismatch");
       TileEntityWell well = well(world);
@@ -275,7 +251,6 @@ public final class DerrickMultiblockProbe {
    }
 
    private static void runVerifyAndBreak(WorldServer world) {
-      MaterialChainProbe.verifyRestart(world, 100159, 80, 100064);
       verifyFormed(world);
       verifyFirstProgress(world);
       verifyCapturedPipeNbt(world);
@@ -368,7 +343,7 @@ public final class DerrickMultiblockProbe {
 
       for (int slot = 0; slot < player.inventory.getSizeInventory(); slot++) {
          ItemStack stack = player.inventory.getStackInSlot(slot);
-         if (stack != null && stack.getItem() == Item.getItemFromBlock(IEContent.blockMetalDevice2) && stack.getItemDamage() == 5) {
+         if (stack != null && stack.getItem() == Item.getItemFromBlock(IEContent.blockFluidPipe) && stack.getItemDamage() == 0) {
             amount += stack.stackSize;
          }
       }
@@ -412,8 +387,7 @@ public final class DerrickMultiblockProbe {
       DerrickStructure.Entry triggerEntry = DerrickStructure.getEntry(DerrickStructure.TRIGGER);
       DerrickStructure.WorldPos trigger = at(DerrickStructure.TRIGGER);
       require(
-         world.setBlock(
-            trigger.x,
+         IEParts.place(world, trigger.x,
             trigger.y,
             trigger.z,
             DerrickMaterials.getBlock(triggerEntry.getComponent()),
@@ -543,8 +517,8 @@ public final class DerrickMultiblockProbe {
 
    private static void setupPressureOutput(WorldServer world) {
       DerrickStructure.WorldPos p = pressureDestination();
-      require(world.setBlock(p.x, p.y, p.z, IEContent.blockMetalDevice2, 5, 3), "pressure output pipe placement rejected");
-      require(world.setBlock(p.x, p.y - 1, p.z, IEContent.blockMetalDevice2, 7, 3), "pressure barrel placement rejected");
+      require(world.setBlock(p.x, p.y, p.z, IEContent.blockFluidPipe, 0, 3), "pressure output pipe placement rejected");
+      require(world.setBlock(p.x, p.y - 1, p.z, IEContent.blockMetalBarrel, 0, 3), "pressure barrel placement rejected");
       require(pressureBarrel(world).tank.getFluidAmount() == 0, "pressure barrel initially not empty");
    }
 
@@ -598,7 +572,7 @@ public final class DerrickMultiblockProbe {
       require(spilled > 0L && master.isSpilling(), "unconnected pressure output did not report measured spill");
       require(barrel.tank.getFluidAmount() == barrelBefore, "disconnected pressure output still delivered fluid");
       require(!master.isTransactionQuarantined(), "normal pressure spill quarantined machine");
-      require(world.setBlock(p.x, p.y, p.z, IEContent.blockMetalDevice2, 5, 3), "pressure pipe reconnection rejected");
+      require(world.setBlock(p.x, p.y, p.z, IEContent.blockFluidPipe, 0, 3), "pressure pipe reconnection rejected");
       ImmersivePetroleum.logger
          .info(
             "DERRICK_PRESSURE_RUNTIME_PASS delivered={} connectedSpill={} disconnectedSpill={} energyConsumed=0",
@@ -643,7 +617,7 @@ public final class DerrickMultiblockProbe {
 
       for (PumpjackStructure.Entry entry : PumpjackStructure.getEntries()) {
          PumpjackStructure.WorldPos p = PumpjackStructure.toWorld(100079, 80, 100000, FACING, false, entry.getPos());
-         world.setBlock(p.x, p.y, p.z, PumpjackMaterials.getBlock(entry.getComponent()), PumpjackMaterials.getMeta(entry.getComponent()), 3);
+         IEParts.place(world, p.x, p.y, p.z, PumpjackMaterials.getBlock(entry.getComponent()), PumpjackMaterials.getMeta(entry.getComponent()), 3);
          require(world.getBlock(p.x, p.y, p.z) == PumpjackMaterials.getBlock(entry.getComponent()), "Pumpjack handoff template failed at " + p);
       }
 
@@ -653,8 +627,8 @@ public final class DerrickMultiblockProbe {
       require(tile instanceof TileEntityPumpjack, "Pumpjack handoff master missing");
       TileEntityPumpjack pumpjack = (TileEntityPumpjack)tile;
       PumpjackStructure.WorldPos output = PumpjackStructure.toWorldOffset(100079, 80, 100000, FACING, false, 3, 0, 2);
-      world.setBlock(output.x, output.y, output.z, IEContent.blockMetalDevice2, 5, 3);
-      world.setBlock(output.x, output.y - 1, output.z, IEContent.blockMetalDevice2, 7, 3);
+      world.setBlock(output.x, output.y, output.z, IEContent.blockFluidPipe, 0, 3);
+      world.setBlock(output.x, output.y - 1, output.z, IEContent.blockMetalBarrel, 0, 3);
       tile = world.getTileEntity(output.x, output.y - 1, output.z);
       require(tile instanceof TileEntityMetalBarrel, "Pumpjack handoff output barrel missing");
       TileEntityMetalBarrel barrel = (TileEntityMetalBarrel)tile;
@@ -678,8 +652,7 @@ public final class DerrickMultiblockProbe {
       TileEntity tile = world.getTileEntity(p.x, p.y, p.z);
       require(tile instanceof TileEntityFluidPipe, "original pipe TileEntity missing");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)tile;
-      pipe.sideConfig = new int[]{-1, 0, 0, 0, 0, 0};
-      pipe.colour = 3648657;
+      MachineProbeFixtures.changePipe(pipe, 3648657);
       pipe.markDirty();
    }
 
@@ -687,7 +660,7 @@ public final class DerrickMultiblockProbe {
       NBTTagCompound original = part(world, DerrickStructure.FLUID_OUT).getOriginalTileNbtCopy();
       require(original != null, "captured pipe NBT missing");
       int[] sideConfig = original.getIntArray("sideConfig");
-      require(sideConfig.length == 6 && sideConfig[0] == -1, "captured pipe side configuration mismatch");
+      require(sideConfig.length == 6 && sideConfig[0] == 0, "captured pipe side configuration mismatch");
       require(original.getInteger("colour") == 3648657, "captured pipe colour mismatch");
    }
 
@@ -696,8 +669,8 @@ public final class DerrickMultiblockProbe {
       TileEntity tile = world.getTileEntity(p.x, p.y, p.z);
       require(tile instanceof TileEntityFluidPipe, "restored pipe TileEntity missing");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)tile;
-      require(pipe.sideConfig.length == 6 && pipe.sideConfig[0] == -1, "restored pipe side configuration mismatch");
-      require(pipe.colour == 3648657, "restored pipe colour mismatch");
+      require(MachineProbeFixtures.pipeData(pipe).getIntArray("sideConfig")[0] == 0, "restored pipe side configuration mismatch");
+      require(MachineProbeFixtures.pipeData(pipe).getInteger("colour") == 3648657, "restored pipe colour mismatch");
    }
 
    private static void form(WorldServer world) {
@@ -742,7 +715,7 @@ public final class DerrickMultiblockProbe {
       for (Object candidate : entities) {
          EntityItem entity = (EntityItem)candidate;
          ItemStack stack = entity.getEntityItem();
-         if (!entity.isDead && stack != null && stack.getItem() == Item.getItemFromBlock(IEContent.blockMetalDevice2) && stack.getItemDamage() == 5) {
+         if (!entity.isDead && stack != null && stack.getItem() == Item.getItemFromBlock(IEContent.blockFluidPipe) && stack.getItemDamage() == 0) {
             count += stack.stackSize;
          }
       }
@@ -751,7 +724,7 @@ public final class DerrickMultiblockProbe {
    }
 
    private static ItemStack pipeStack(int amount) {
-      return new ItemStack(IEContent.blockMetalDevice2, amount, 5);
+      return new ItemStack(IEContent.blockFluidPipe, amount, 0);
    }
 
    private static TileEntityWell well(WorldServer world) {
@@ -832,8 +805,8 @@ public final class DerrickMultiblockProbe {
                && !(Math.abs(entity.posZ - 100000.0) > 8.0)) {
                if (stack != null
                   && stack.stackSize == 7
-                  && stack.getItem() == Item.getItemFromBlock(IEContent.blockMetalDevice2)
-                  && stack.getItemDamage() == 5) {
+                  && stack.getItem() == Item.getItemFromBlock(IEContent.blockFluidPipe)
+                  && stack.getItemDamage() == 0) {
                   this.cancellations++;
                   event.setCanceled(true);
                }

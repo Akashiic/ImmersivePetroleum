@@ -190,13 +190,7 @@ public final class TileEntityAutoLubricator extends TileEntity implements IFluid
                if (running) {
                   LubricationMachines.animate(target);
                   if ((this.worldObj.getTotalWorldTime() + this.xCoord + this.zCoord) % 50L == 0L) {
-                     PetroleumLubricationContent.particles
-                        .drips(
-                           this.worldObj,
-                           this.xCoord + 0.5 + this.getFacing().offsetX * 2,
-                           this.yCoord + 1.4,
-                           this.zCoord + 0.5 + this.getFacing().offsetZ * 2
-                        );
+                     LubricationMachines.drip(target);
                   }
                }
             } else {

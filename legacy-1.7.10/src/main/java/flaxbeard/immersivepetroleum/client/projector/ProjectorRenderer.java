@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.client.projector;
 
+import blusunrize.immersiveengineering.common.IEContent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import flaxbeard.immersivepetroleum.common.projector.ProjectorTemplate;
@@ -8,7 +9,6 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockSlab;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GLAllocation;
 import net.minecraft.client.renderer.RenderBlocks;
@@ -170,7 +170,7 @@ public final class ProjectorRenderer {
             GL11.glPushAttrib(8257);
 
             try {
-               if (block instanceof BlockSlab && (cell.worldMeta & 8) != 0) {
+               if (cell.exactRule() && block == IEContent.blockScaffoldingSlabs) {
                   GL11.glTranslated(0.0, 0.5, 0.0);
                }
 

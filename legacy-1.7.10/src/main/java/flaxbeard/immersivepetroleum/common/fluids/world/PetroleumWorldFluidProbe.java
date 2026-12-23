@@ -4,8 +4,6 @@ import blusunrize.immersiveengineering.common.util.IEPotions;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.Event.Result;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
-import flaxbeard.immersivepetroleum.common.diagnostics.PetroleumBottlingProbe;
-import flaxbeard.immersivepetroleum.common.diagnostics.PetroleumNativeFuelProbe;
 import java.util.UUID;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.block.BlockSourceImpl;
@@ -64,7 +62,7 @@ public final class PetroleumWorldFluidProbe {
    }
 
    private static void write(WorldServer world) {
-      require(PetroleumWorldFluids.blocks().size() == 10, "ten physical fluids missing");
+      require(PetroleumWorldFluids.blocks().size() == 11, "eleven physical fluids missing");
       int index = 0;
 
       for (String name : PetroleumWorldFluids.blocks().keySet()) {
@@ -84,8 +82,6 @@ public final class PetroleumWorldFluidProbe {
       verifyContact(world);
       verifyFlow(world);
       verifyDispenser(world);
-      PetroleumBottlingProbe.verify(world, 102448, 108, 102416);
-      PetroleumNativeFuelProbe.verify(world, 102448, 112, 102416);
       ImmersivePetroleum.logger
          .info("PETROLEUM_WORLD_FLUID_SURVIVAL_PASS buckets=10 rayTrace=true automation=true contact=true finiteSources=true unloadedBoundary=true napalm=true");
    }

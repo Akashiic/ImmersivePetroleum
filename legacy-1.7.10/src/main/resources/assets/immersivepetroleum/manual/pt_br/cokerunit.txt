@@ -1,0 +1,18 @@
+Unidade de Coqueamento
+Coisa muito grudenta
+<&cokerunit0>A Unidade de Coqueamento é uma máquina enorme que craqueia e carboniza o <link;immersivepetroleum:fluids;betume;bitumen> residual da destilação, gerando <link;immersivepetroleum:fluids;coque de petróleo;petroleum_coke> e <link;immersivepetroleum:fluids;diesel sulfurado;diesel>.
+
+A energia entra pelos dois conectores de alta amperagem na frente da máquina, e o betume e a água pelas duas portas de entrada identificadas na frente. O diesel sulfurado sai pela porta laranja na frente, e o coque de petróleo pelos dois funis abaixo dos tambores de coqueamento.
+
+Um sinal de redstone no painel de controle interrompe o coqueamento; isso pode ser invertido com a Chave de Fenda de Engenheiro.
+
+Por causa do ciclo de aquecimento e resfriamento, a Unidade de Coqueamento consome muita energia e precisa de infraestrutura de média ou alta tensão.
+
+Para construir a máquina, monte-a como mostrado e use o Martelo de Engenheiro no bloco de concreto central, do lado do bloco de engenharia de redstone.<np>
+O processo de coqueamento é assim:
+O betume é carregado nos tambores de coqueamento. Terminada a carga, os tambores são aquecidos e o betume vira coque de petróleo e diesel sulfurado.
+
+Quando a conversão termina, o diesel sulfurado é drenado dos tambores, que então são esvaziados e lavados com água para esfriar antes de receber betume de novo.<np>
+Os tambores não precisam estar cheios para o coqueamento começar, e mais betume pode entrar durante a primeira fase do ciclo. Depois que começam as fases de saída e lavagem, não entra mais betume até o ciclo terminar.
+
+Os tambores funcionam de forma independente: quando o tambor que está carregando enche, o betume passa para o outro, a não ser que ele já esteja em operação.<np>§lConexões§r: Na frente: duas entradas identificadas para betume e água, uma porta laranja que libera diesel sulfurado e dois conectores de alta amperagem (MV ou HV). O coque de petróleo cai pelos funis embaixo dos dois tambores de coqueamento. Um sinal de redstone no painel de controle para o ciclo.

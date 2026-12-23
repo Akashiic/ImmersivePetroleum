@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.flarestack;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -39,11 +39,11 @@ public final class PetroleumFlarestackContent {
                      'F',
                      Items.flint_and_steel,
                      'C',
-                     new ItemStack(IEContent.itemMaterial, 1, 12),
+                     IEParts.stack("component_steel"),
                      'A',
-                     new ItemStack(IEContent.blockMetalDevice2, 1, 6),
+                     IEParts.stack("fluid_placer"),
                      'P',
-                     new ItemStack(IEContent.blockMetalDevice2, 1, 5)
+                     IEParts.stack("fluid_pipe")
                   }
                )
             );

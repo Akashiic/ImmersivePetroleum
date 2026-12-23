@@ -1,5 +1,7 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.WorldServer;
@@ -7,6 +9,20 @@ import net.minecraft.world.chunk.Chunk;
 
 public final class MachineProbeFixtures {
    private MachineProbeFixtures() {
+   }
+
+   /** Gives a pipe a colour and a closed bottom, to see whether both survive */
+   public static void changePipe(TileEntityFluidPipe pipe, int colour) {
+      NBTTagCompound data = pipeData(pipe);
+      data.setInteger("colour", colour);
+      data.setIntArray("sideConfig", new int[]{0, 1, 1, 1, 1, 1});
+      pipe.readFromNBT(data);
+   }
+
+   public static NBTTagCompound pipeData(TileEntityFluidPipe pipe) {
+      NBTTagCompound data = new NBTTagCompound();
+      pipe.writeToNBT(data);
+      return data;
    }
 
    public static void injectForeignTile(WorldServer world, int x, int y, int z, TileEntity tile) {

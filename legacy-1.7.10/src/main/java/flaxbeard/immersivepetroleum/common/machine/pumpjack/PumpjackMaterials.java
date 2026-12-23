@@ -1,10 +1,9 @@
 package flaxbeard.immersivepetroleum.common.machine.pumpjack;
 
 import blusunrize.immersiveengineering.common.IEContent;
-import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 public final class PumpjackMaterials {
@@ -25,7 +24,7 @@ public final class PumpjackMaterials {
          case STEEL_BLOCK:
             return IEContent.blockStorage;
          case FLUID_PIPE:
-            return IEContent.blockMetalDevice2;
+            return IEContent.blockFluidPipe;
          default:
             throw new IllegalArgumentException("Unknown Pumpjack component " + component);
       }
@@ -48,7 +47,7 @@ public final class PumpjackMaterials {
          case STEEL_BLOCK:
             return 7;
          case FLUID_PIPE:
-            return 5;
+            return 0;
          default:
             throw new IllegalArgumentException("Unknown Pumpjack component " + component);
       }
@@ -58,11 +57,8 @@ public final class PumpjackMaterials {
       if (world != null && pos != null && component != null) {
          if (world.getBlock(pos.x, pos.y, pos.z) != getBlock(component) || world.getBlockMetadata(pos.x, pos.y, pos.z) != getMeta(component)) {
             return false;
-         } else if (component != PumpjackStructure.Component.FLUID_PIPE) {
-            return true;
          } else {
-            TileEntity tile = world.getTileEntity(pos.x, pos.y, pos.z);
-            return tile instanceof TileEntityFluidPipe && ((TileEntityFluidPipe)tile).scaffoldCovering == null;
+            return component != PumpjackStructure.Component.FLUID_PIPE || IEParts.isPlainPipe(world, pos.x, pos.y, pos.z);
          }
       } else {
          return false;

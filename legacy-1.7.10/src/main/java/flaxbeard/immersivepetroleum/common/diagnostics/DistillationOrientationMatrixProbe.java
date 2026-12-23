@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
 import flaxbeard.immersivepetroleum.common.machine.distillation.DistillationMaterials;
 import flaxbeard.immersivepetroleum.common.machine.distillation.DistillationStructure;
@@ -52,8 +53,7 @@ final class DistillationOrientationMatrixProbe {
       for (DistillationStructure.Entry entry : DistillationStructure.getEntries()) {
          DistillationStructure.WorldPos pos = DistillationStructure.toWorld(masterX, masterY, masterZ, facing, mirrored, entry.getPos());
          require(
-            world.setBlock(
-               pos.x, pos.y, pos.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
+            IEParts.place(world, pos.x, pos.y, pos.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
             ),
             "template placement failed at " + pos
          );

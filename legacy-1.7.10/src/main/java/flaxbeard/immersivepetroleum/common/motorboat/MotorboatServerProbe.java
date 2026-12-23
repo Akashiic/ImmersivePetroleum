@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.motorboat;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.wooden.TileEntityModWorkbench;
 import blusunrize.immersiveengineering.common.gui.ContainerModWorkbench;
@@ -252,7 +253,7 @@ public final class MotorboatServerProbe {
    }
 
    private static ItemStack verifyWorkbench(WorldServer world, MotorboatServerProbe.ProbePlayer player) {
-      world.setBlock(100086, 80, 100000, IEContent.blockWoodenDevice, 5, 3);
+      world.setBlock(100086, 80, 100000, IEContent.blockWorkbench, 2, 3);
       require(world.getTileEntity(100086, 80, 100000) instanceof TileEntityModWorkbench, "actual IE workbench mapping");
       TileEntityModWorkbench tile = (TileEntityModWorkbench)world.getTileEntity(100086, 80, 100000);
       ItemStack boat = new ItemStack(MotorboatContent.BOAT);
@@ -299,9 +300,9 @@ public final class MotorboatServerProbe {
                   "PME",
                   "PPP",
                   'P',
-                  new ItemStack(IEContent.blockWoodenDecoration, 1, 0),
+                  IEParts.stack("treated_wood_horizontal"),
                   'M',
-                  new ItemStack(IEContent.itemMaterial, 1, 11),
+                  IEParts.stack("component_iron"),
                   'E',
                   new ItemStack(IEContent.blockMetalDecoration, 1, 7)
                )
@@ -311,9 +312,9 @@ public final class MotorboatServerProbe {
       );
       recipe(world, MotorboatUpgrade.REINFORCED_HULL, "P P", "PBP", 'P', ore("plateSteel"), 'B', ore("blockSteel"));
       recipe(world, MotorboatUpgrade.ICEBREAKER, "I P", " IP", "PPB", 'I', ore("ingotSteel"), 'P', ore("plateSteel"), 'B', ore("blockSteel"));
-      recipe(world, MotorboatUpgrade.TANK, " P ", "PTP", " P ", 'P', ore("plateIron"), 'T', new ItemStack(IEContent.blockMetalDevice2, 1, 7));
+      recipe(world, MotorboatUpgrade.TANK, " P ", "PTP", " P ", 'P', ore("plateIron"), 'T', IEParts.stack("metal_barrel"));
       recipe(world, MotorboatUpgrade.RUDDERS, " RR", "PPP", "PPP", 'R', ore("stickIron"), 'P', ore("plateIron"));
-      recipe(world, MotorboatUpgrade.PADDLES, "S S", "S S", "P P", 'S', ore("treatedStick"), 'P', new ItemStack(IEContent.blockWoodenDecoration, 1, 0));
+      recipe(world, MotorboatUpgrade.PADDLES, "S S", "S S", "P P", 'S', ore("treatedStick"), 'P', IEParts.stack("treated_wood_horizontal"));
    }
 
    private static void recipe(WorldServer world, MotorboatUpgrade expected, Object... definition) {

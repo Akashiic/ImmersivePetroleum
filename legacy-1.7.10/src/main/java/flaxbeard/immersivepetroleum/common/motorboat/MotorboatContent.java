@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.motorboat;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
@@ -49,31 +49,26 @@ public final class MotorboatContent {
    public static void init() {
       if (!initialized) {
          initialized = true;
-         String[] materials = IEContent.itemMaterial.getSubNames();
-         if (materials.length > 11 && "componentIron".equals(materials[11]) && "treatedStick".equals(materials[0])) {
-            GameRegistry.addRecipe(
-               new ShapedOreRecipe(
-                  new ItemStack(BOAT),
-                  new Object[]{
-                     "PME",
-                     "PPP",
-                     'P',
-                     new ItemStack(IEContent.blockWoodenDecoration, 1, 0),
-                     'M',
-                     new ItemStack(IEContent.itemMaterial, 1, 11),
-                     'E',
-                     new ItemStack(IEContent.blockMetalDecoration, 1, 7)
-                  }
-               )
-            );
-            recipe(MotorboatUpgrade.REINFORCED_HULL, "P P", "PBP", 'P', "plateSteel", 'B', "blockSteel");
-            recipe(MotorboatUpgrade.ICEBREAKER, "I P", " IP", "PPB", 'I', "ingotSteel", 'P', "plateSteel", 'B', "blockSteel");
-            recipe(MotorboatUpgrade.TANK, " P ", "PTP", " P ", 'P', "plateIron", 'T', new ItemStack(IEContent.blockMetalDevice2, 1, 7));
-            recipe(MotorboatUpgrade.RUDDERS, " RR", "PPP", "PPP", 'R', "stickIron", 'P', "plateIron");
-            recipe(MotorboatUpgrade.PADDLES, "S S", "S S", "P P", 'S', "treatedStick", 'P', new ItemStack(IEContent.blockWoodenDecoration, 1, 0));
-         } else {
-            throw new IllegalStateException("Unsupported IE iron component mapping");
-         }
+         GameRegistry.addRecipe(
+            new ShapedOreRecipe(
+               new ItemStack(BOAT),
+               new Object[]{
+                  "PME",
+                  "PPP",
+                  'P',
+                  "plankTreatedWood",
+                  'M',
+                  IEParts.stack("component_iron"),
+                  'E',
+                  IEParts.stack("light_engineering")
+               }
+            )
+         );
+         recipe(MotorboatUpgrade.REINFORCED_HULL, "P P", "PBP", 'P', "plateSteel", 'B', "blockSteel");
+         recipe(MotorboatUpgrade.ICEBREAKER, "I P", " IP", "PPB", 'I', "ingotSteel", 'P', "plateSteel", 'B', "blockSteel");
+         recipe(MotorboatUpgrade.TANK, " P ", "PTP", " P ", 'P', "plateIron", 'T', IEParts.stack("metal_barrel"));
+         recipe(MotorboatUpgrade.RUDDERS, " RR", "PPP", "PPP", 'R', "stickIron", 'P', "plateIron");
+         recipe(MotorboatUpgrade.PADDLES, "S S", "S S", "P P", 'S', "treatedStick", 'P', "plankTreatedWood");
       }
    }
 

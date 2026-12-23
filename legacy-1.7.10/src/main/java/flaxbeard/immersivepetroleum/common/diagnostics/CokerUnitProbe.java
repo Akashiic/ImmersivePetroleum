@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
@@ -90,7 +91,7 @@ public final class CokerUnitProbe {
       for (CokerStructure.Entry e : CokerStructure.getEntries()) {
          CokerStructure.WorldPos p = at(mx, mz, d, mirror, e.getPos());
          require(
-            w.setBlock(p.x, p.y, p.z, CokerMaterials.getBlock(e.getComponent()), CokerMaterials.getWorldMeta(e.getComponent()), 3),
+            IEParts.place(w, p.x, p.y, p.z, CokerMaterials.getBlock(e.getComponent()), CokerMaterials.getWorldMeta(e.getComponent()), 3),
             "template placement " + p
          );
          require(CokerMaterials.matches(w, p, e.getComponent()), "material mapping " + e.getComponent() + " " + p);
@@ -133,8 +134,7 @@ public final class CokerUnitProbe {
       place(w, 101600, 100000, NORTH, false);
       CokerStructure.WorldPos pipe = at(101600, 100000, NORTH, false, CokerStructure.MASTER);
       TileEntityFluidPipe original = (TileEntityFluidPipe)w.getTileEntity(pipe.x, pipe.y, pipe.z);
-      original.sideConfig = new int[]{-1, 0, 0, 0, 0, 0};
-      original.setColour(5864335);
+      MachineProbeFixtures.changePipe(original, 5864335);
       original.scaffoldCovering = new ItemStack(
          CokerMaterials.getBlock(CokerStructure.Component.STEEL_SCAFFOLDING), 1, CokerMaterials.getWorldMeta(CokerStructure.Component.STEEL_SCAFFOLDING)
       );
@@ -148,7 +148,7 @@ public final class CokerUnitProbe {
       ImmersivePetroleum.logger.info("COKER_COVERED_PIPE_REJECT_PASS unchanged=true extraDrops=0");
       form(w, 101600, 100000, NORTH, false);
       TileEntityCokerUnit m = master(w, 101600, 100000);
-      require(m.getOriginalTileNbtCopy() != null && m.getOriginalTileNbtCopy().getIntArray("sideConfig")[0] == -1, "pipe original NBT missing");
+      require(m.getOriginalTileNbtCopy() != null && m.getOriginalTileNbtCopy().getIntArray("sideConfig")[0] == 0, "pipe original NBT missing");
       verifyGui(w, m);
       TileEntityCokerUnit input = part(w, CokerStructure.FLUID_IN);
       TileEntityCokerUnit energy = part(w, CokerStructure.ENERGY_IN);
@@ -235,8 +235,8 @@ public final class CokerUnitProbe {
       CokerStructure.WorldPos port = at(101600, 100000, NORTH, false, CokerStructure.FLUID_OUT);
       int px = port.x;
       int pz = port.z + 1;
-      require(w.setBlock(px, 80, pz, IEContent.blockMetalDevice2, 5, 3), "output pipe placement");
-      require(w.setBlock(px, 79, pz, IEContent.blockMetalDevice2, 7, 3), "barrel placement");
+      require(w.setBlock(px, 80, pz, IEContent.blockFluidPipe, 0, 3), "output pipe placement");
+      require(w.setBlock(px, 79, pz, IEContent.blockMetalBarrel, 0, 3), "barrel placement");
       TileEntityMetalBarrel barrel = (TileEntityMetalBarrel)w.getTileEntity(px, 79, pz);
       m.updateEntity();
       require(barrel.tank.getFluidAmount() == 50 && m.getOutputFluidAmount() == 3406, "IE output transaction conservation");
@@ -281,9 +281,8 @@ public final class CokerUnitProbe {
       }
 
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)w.getTileEntity(101600, 80, 100000);
-      require(pipe.sideConfig[0] == -1 && pipe.getColour() == 5864335, "pipe state not restored");
-      w.setBlock(
-         trigger.x,
+      require(MachineProbeFixtures.pipeData(pipe).getIntArray("sideConfig")[0] == 0 && MachineProbeFixtures.pipeData(pipe).getInteger("colour") == 5864335, "pipe state not restored");
+      IEParts.place(w, trigger.x,
          trigger.y,
          trigger.z,
          CokerMaterials.getBlock(CokerStructure.Component.CONCRETE),
@@ -384,7 +383,7 @@ public final class CokerUnitProbe {
          }
 
          require(
-            w.setBlock(broken.x, broken.y, broken.z, CokerMaterials.getBlock(entry.getComponent()), CokerMaterials.getWorldMeta(entry.getComponent()), 3),
+            IEParts.place(w, broken.x, broken.y, broken.z, CokerMaterials.getBlock(entry.getComponent()), CokerMaterials.getWorldMeta(entry.getComponent()), 3),
             "replace broken fixture material"
          );
          if (original != null) {

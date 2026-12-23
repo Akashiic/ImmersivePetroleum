@@ -23,27 +23,6 @@ public final class TileRenderAutoLubricator extends TileEntitySpecialRenderer {
    private static final List<TileRenderAutoLubricator.Face> CAN = build(true);
    private static final List<TileRenderAutoLubricator.Face> LIQUID = liquid();
    private static final List<TileRenderAutoLubricator.Face> GAUGE = gauge();
-   private static final List<TileRenderAutoLubricator.Face> CRUSHER_PIPES = pipes("crusher");
-   private static final List<TileRenderAutoLubricator.Face> PUMP_PIPES = pipes("pumpjack");
-   private static final List<TileRenderAutoLubricator.Face> WHEEL_PIPES = pipes("excavator");
-
-   private static List<TileRenderAutoLubricator.Face> pipes(String kind) {
-      compiling = new ArrayList<>();
-      box(-0.052, 1.14, -1.45, 0.052, 1.25, -0.65, 1, 0.63F, 0.39F, 0.18F);
-      double height = kind.equals("crusher") ? 1.55 : (kind.equals("pumpjack") ? 1.88 : 2.25);
-      box(-0.052, 1.14, -1.48, 0.052, height, -1.37, 1, 0.63F, 0.39F, 0.18F);
-      box(-0.052, height - 0.11, -2.15, 0.052, height, -1.37, 1, 0.63F, 0.39F, 0.18F);
-      double width = kind.equals("crusher") ? 1.1 : (kind.equals("pumpjack") ? 0.65 : 0.35);
-      box(-width, height - 0.11, -2.17, width, height, -2.06, 1, 0.63F, 0.39F, 0.18F);
-
-      for (int sign : new int[]{-1, 1}) {
-         box(sign * width - 0.07, height - 0.28, -2.2, sign * width + 0.07, height + 0.03, -2.03, 1, 0.7F, 0.54F, 0.23F);
-      }
-
-      List<TileRenderAutoLubricator.Face> result = compiling;
-      compiling = null;
-      return result;
-   }
 
    private static List<TileRenderAutoLubricator.Face> build(boolean can) {
       compiling = new ArrayList<>();
@@ -93,7 +72,7 @@ public final class TileRenderAutoLubricator extends TileEntitySpecialRenderer {
                tile.getWorldObj(), tile.xCoord, tile.yCoord, tile.zCoord, tile.getFacing()
             );
             if (connected != null) {
-               draw(connected.kind.equals("crusher") ? CRUSHER_PIPES : (connected.kind.equals("pumpjack") ? PUMP_PIPES : WHEEL_PIPES), brightness);
+               renderPipes(connected, tile.getFacing(), brightness);
             }
          } finally {
             if (cull) {
@@ -108,9 +87,51 @@ public final class TileRenderAutoLubricator extends TileEntitySpecialRenderer {
       }
    }
 
+   private static final net.minecraft.util.ResourceLocation PIPE_TEXTURE = flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.texture("models/lube_pipe.png");
+
+   /** The pipes are drawn from the corner of the block, along the axes of the world */
+   private static void renderPipes(LubricationMachines.Target target, ForgeDirection facing, int brightness) {
+      LubricationMachines.Placement place = LubricationMachines.getPlacement(target);
+      if (place == null) {
+         return;
+      }
+      boolean crusher = target.kind.equals("crusher");
+      int behind = crusher ? 3 : (target.kind.equals("excavator") ? 5 : 2);
+      GL11.glPushMatrix();
+      GL11.glRotatef(-degrees(facing), 0.0F, 1.0F, 0.0F);
+      GL11.glTranslated(-0.5, 0.0, -0.5);
+      boolean mirrored = place.mirrored;
+      switch (place.front) {
+         case NORTH:
+            GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glTranslatef(-behind, 0.0F, crusher ? 0 : (mirrored ? 1 : -3));
+            break;
+         case SOUTH:
+            GL11.glRotatef(270.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glTranslatef(1 - behind, 0.0F, crusher ? -1 : (mirrored ? 0 : -4));
+            break;
+         case EAST:
+            GL11.glTranslatef(1 - behind, 0.0F, crusher ? 0 : (mirrored ? 1 : -3));
+            break;
+         default:
+            GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glTranslatef(-behind, 0.0F, crusher ? -1 : (mirrored ? 0 : -4));
+      }
+      flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.bind(PIPE_TEXTURE);
+      net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(
+         net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, brightness & 65535, brightness >> 16
+      );
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      flaxbeard.immersivepetroleum.client.model.ModelLubricantPipes.get(target.kind, mirrored).render();
+      GL11.glPopMatrix();
+   }
+
+   private static float degrees(ForgeDirection facing) {
+      return facing == ForgeDirection.EAST ? -90.0F : (facing == ForgeDirection.SOUTH ? 180.0F : (facing == ForgeDirection.WEST ? 90.0F : 0.0F));
+   }
+
    public static void rotate(ForgeDirection facing) {
-      float degrees = facing == ForgeDirection.EAST ? -90.0F : (facing == ForgeDirection.SOUTH ? 180.0F : (facing == ForgeDirection.WEST ? 90.0F : 0.0F));
-      GL11.glRotatef(degrees, 0.0F, 1.0F, 0.0F);
+      GL11.glRotatef(degrees(facing), 0.0F, 1.0F, 0.0F);
    }
 
    private static final net.minecraft.util.ResourceLocation LUBRICATOR_TEXTURE = flaxbeard.immersivepetroleum.client.render.obj.IPObjRender.texture("models/lubricator.png");
@@ -253,7 +274,7 @@ public final class TileRenderAutoLubricator extends TileEntitySpecialRenderer {
       Tessellator t = Tessellator.instance;
       t.startDrawingQuads();
       t.setBrightness(brightness);
-      IIcon wood = IEContent.blockWoodenDecoration.getIcon(0, 0);
+      IIcon wood = IEContent.blockTreatedWood.getIcon(0, 0);
       IIcon metal = Blocks.iron_block.getIcon(0, 0);
       if (wood == null) {
          wood = Blocks.planks.getIcon(0, 0);

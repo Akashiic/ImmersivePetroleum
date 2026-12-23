@@ -16,20 +16,14 @@ import flaxbeard.immersivepetroleum.common.PetroleumConfig;
 import flaxbeard.immersivepetroleum.common.PetroleumItems;
 import flaxbeard.immersivepetroleum.common.PetroleumMaterialContent;
 import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
-import flaxbeard.immersivepetroleum.common.compat.drilloil.PetroleumDrillOilContent;
 import flaxbeard.immersivepetroleum.common.compat.materials.PetroleumLegacyMaterialContent;
 import flaxbeard.immersivepetroleum.common.compat.recipes.PetroleumRecipeCompatibility;
-import flaxbeard.immersivepetroleum.common.compat.refinery.CatalystRefineryProbe;
-import flaxbeard.immersivepetroleum.common.compat.refinery.PetroleumCatalystRefinery;
-import flaxbeard.immersivepetroleum.common.crafting.PetroleumSurvivalRecipes;
+import flaxbeard.immersivepetroleum.common.crafting.PetroleumMachineRecipes;
 import flaxbeard.immersivepetroleum.common.diagnostics.CokerUnitProbe;
-import flaxbeard.immersivepetroleum.common.diagnostics.DerrickFoundationProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.DerrickMultiblockProbe;
-import flaxbeard.immersivepetroleum.common.diagnostics.DistillationFoundationProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.DistillationMultiblockProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.FluidRegistrationProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.HydrotreaterMultiblockProbe;
-import flaxbeard.immersivepetroleum.common.diagnostics.LubricationProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.OilTankMultiblockProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.PumpjackKernelProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.PumpjackMultiblockProbe;
@@ -40,7 +34,6 @@ import flaxbeard.immersivepetroleum.common.diagnostics.WellInfrastructureProbe;
 import flaxbeard.immersivepetroleum.common.diagnostics.WellStateProbe;
 import flaxbeard.immersivepetroleum.common.flarestack.FlarestackProbe;
 import flaxbeard.immersivepetroleum.common.flarestack.PetroleumFlarestackContent;
-import flaxbeard.immersivepetroleum.common.fluids.DerrickCompatFluids;
 import flaxbeard.immersivepetroleum.common.fluids.PetroleumFluids;
 import flaxbeard.immersivepetroleum.common.fluids.PetroleumFuelIntegration;
 import flaxbeard.immersivepetroleum.common.fluids.world.PetroleumBucketDispensers;
@@ -95,7 +88,6 @@ public final class ImmersivePetroleum {
       configDirectory = event.getModConfigurationDirectory();
       PetroleumFluids.registerAll();
       PetroleumWorldFluids.registerAll();
-      DerrickCompatFluids.registerAll();
       PetroleumItems.registerAll();
       PetroleumMaterialContent.registerAll();
       PetroleumLegacyMaterialContent.registerAll();
@@ -105,7 +97,6 @@ public final class ImmersivePetroleum {
       PetroleumFlarestackContent.registerAll();
       PetroleumLubricationContent.register();
       PetroleumProjectorContent.registerAll();
-      PetroleumDrillOilContent.register();
       PetroleumMolotovContent.register();
       MotorboatContent.configureFuels(PetroleumConfig.motorboatFuels);
       MotorboatContent.preInit();
@@ -114,9 +105,8 @@ public final class ImmersivePetroleum {
 
    @EventHandler
    public void init(FMLInitializationEvent event) {
-      PetroleumSurvivalRecipes.registerAll();
       PetroleumMaterialContent.registerRecipes();
-      PetroleumCatalystRefinery.registerRecipes();
+      PetroleumMachineRecipes.registerAll();
       PetroleumLegacyMaterialContent.registerRecipes();
       PetroleumFuelIntegration.register();
       PetroleumSurveyContent.registerRecipes();
@@ -125,7 +115,6 @@ public final class ImmersivePetroleum {
       PetroleumWorldFluids.initializeEffects();
       PetroleumLubricationContent.registerEvents();
       PetroleumProjectorContent.registerRecipes();
-      PetroleumDrillOilContent.registerRecipes();
       PetroleumMolotovContent.registerRecipesAndEvents();
       MotorboatContent.init();
       DerrickNetwork.register();
@@ -167,7 +156,6 @@ public final class ImmersivePetroleum {
    public void serverStarted(FMLServerStartedEvent event) {
       MinecraftServer server = MinecraftServer.getServer();
       PetroleumRecipeCompatibility.runProbeIfRequested(server);
-      CatalystRefineryProbe.runIfRequested(server);
       ReservoirPersistenceProbe.runIfRequested(server);
       ReservoirGenesisProbe.runIfRequested(server);
       OilTankMultiblockProbe.runIfRequested(server);
@@ -177,13 +165,10 @@ public final class ImmersivePetroleum {
       GasGeneratorProbe.runIfRequested(server);
       FlarestackProbe.runIfRequested(server);
       PetroleumWorldFluidProbe.runIfRequested(server);
-      LubricationProbe.runIfRequested(server);
       ProjectorProbe.runIfRequested(server);
       MolotovProbe.runIfRequested(server);
       MotorboatServerProbe.runIfRequested(server);
-      DerrickFoundationProbe.runIfRequested(server);
       DerrickMultiblockProbe.runIfRequested(server);
-      DistillationFoundationProbe.runIfRequested(server);
       FluidRegistrationProbe.runIfRequested(server);
       DistillationMultiblockProbe.runIfRequested(server);
       PumpjackKernelProbe.runIfRequested(server);

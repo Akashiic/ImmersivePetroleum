@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.gasgenerator;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.ShapedOreRecipe;
@@ -36,9 +36,9 @@ public final class PetroleumGasGeneratorContent {
                      'P',
                      "plateIron",
                      'G',
-                     new ItemStack(IEContent.blockMetalDevice, 1, 9),
+                     IEParts.stack("generator"),
                      'C',
-                     new ItemStack(IEContent.blockMetalDevice, 1, 1)
+                     IEParts.stack("capacitor_lv")
                   }
                )
             );
