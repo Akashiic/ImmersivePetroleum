@@ -51,7 +51,7 @@ public final class BlockFlarestack extends Block {
    }
 
    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-      if (y >= 0 && y + 1 < world.getHeight()) {
+      if (y + 1 < world.getHeight()) {
          for (int i = 0; i < 2; i++) {
             if (!world.blockExists(x, y + i, z)
                || !world.getBlock(x, y + i, z).isReplaceable(world, x, y + i, z)

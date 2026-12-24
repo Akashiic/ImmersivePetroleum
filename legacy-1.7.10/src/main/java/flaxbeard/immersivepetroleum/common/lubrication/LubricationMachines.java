@@ -26,7 +26,7 @@ public final class LubricationMachines {
    }
 
    public static TileEntity loadedTile(World world, int x, int y, int z) {
-      return world != null && y >= 0 && y < world.getActualHeight() && world.blockExists(x, y, z) ? world.getTileEntity(x, y, z) : null;
+      return world != null && y < world.getActualHeight() && world.blockExists(x, y, z) ? world.getTileEntity(x, y, z) : null;
    }
 
    public static LubricationMachines.Target resolve(World world, int x, int y, int z) {
@@ -48,7 +48,7 @@ public final class LubricationMachines {
             long mx = (long)x - part.offset[0];
             long my = (long)y - part.offset[1];
             long mz = (long)z - part.offset[2];
-            if (mx >= -2147483648L && mx <= 2147483647L && my >= 0L && my < world.getActualHeight() && mz >= -2147483648L && mz <= 2147483647L) {
+            if (mx >= -2147483648L && mx <= 2147483647L && my >= -2147483648L && my < world.getActualHeight() && mz >= -2147483648L && mz <= 2147483647L) {
                TileEntity owner = loadedTile(world, (int)mx, (int)my, (int)mz);
                if (owner != null && owner.getClass() == part.getClass() && !owner.isInvalid()) {
                   TileEntityMultiblockPart master = (TileEntityMultiblockPart)owner;

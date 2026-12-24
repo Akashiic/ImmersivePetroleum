@@ -50,7 +50,7 @@ public final class BlockSeismicSurvey extends BlockContainer {
    }
 
    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-      if (y >= 0 && y + 2 < world.getActualHeight()) {
+      if (y + 2 < world.getActualHeight()) {
          for (int i = 0; i < 3; i++) {
             if (!world.blockExists(x, y + i, z) || !world.isAirBlock(x, y + i, z) || world.getTileEntity(x, y + i, z) != null) {
                return false;

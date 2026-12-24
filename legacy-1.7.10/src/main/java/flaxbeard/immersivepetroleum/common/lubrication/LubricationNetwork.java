@@ -8,6 +8,7 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.relauncher.Side;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
+import flaxbeard.immersivepetroleum.common.WorldHeight;
 import io.netty.buffer.ByteBuf;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -128,7 +129,7 @@ public final class LubricationNetwork {
       }
 
       private boolean withinBounds() {
-         return this.remaining >= -1 && this.y >= 0 && this.y <= 255 && this.x >= -30000000 && this.x < 30000000 && this.z >= -30000000 && this.z < 30000000;
+         return this.remaining >= -1 && WorldHeight.isValid(this.y) && this.x >= -30000000 && this.x < 30000000 && this.z >= -30000000 && this.z < 30000000;
       }
 
       public void toBytes(ByteBuf bytes) {

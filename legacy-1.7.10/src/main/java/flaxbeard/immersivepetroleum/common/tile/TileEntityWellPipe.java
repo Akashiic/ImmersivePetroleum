@@ -7,7 +7,7 @@ public final class TileEntityWellPipe extends TileEntity {
       if (this.worldObj == null) {
          return null;
       } else {
-         for (int y = this.yCoord - 1; y >= 0; y--) {
+         for (int y = this.yCoord - 1; this.worldObj.blockExists(this.xCoord, y, this.zCoord); y--) {
             TileEntity lower = this.worldObj.getTileEntity(this.xCoord, y, this.zCoord);
             if (lower instanceof TileEntityWell) {
                return (TileEntityWell)lower;
@@ -26,7 +26,7 @@ public final class TileEntityWellPipe extends TileEntity {
       if (this.worldObj == null) {
          return null;
       } else {
-         for (int y = this.yCoord - 1; y >= 0; y--) {
+         for (int y = this.yCoord - 1; this.worldObj.blockExists(this.xCoord, y, this.zCoord); y--) {
             TileEntity lower = this.worldObj.getTileEntity(this.xCoord, y, this.zCoord);
             if (lower instanceof TileEntityWell) {
                return (TileEntityWell)lower;

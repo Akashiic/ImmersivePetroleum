@@ -191,22 +191,30 @@ public final class LubricationWorldData extends WorldSavedData {
 
    private static void transferIdentities(Chunk chunk, NBTTagCompound data, boolean loading) {
       if (!chunk.worldObj.isRemote && data.hasKey("Level", 10)) {
-         NBTTagList tiles = data.getCompoundTag("Level").getTagList("TileEntities", 10);
+         NBTTagCompound level = data.getCompoundTag("Level");
+         if (loading) {
+            // Below Core keeps the tiles under Y 0 in a list of its own on disk
+            transferIdentities(chunk, level.getTagList("AkashicBellowDeepTiles", 10), true);
+         }
 
-         for (int i = 0; i < tiles.tagCount(); i++) {
-            NBTTagCompound serialized = tiles.getCompoundTagAt(i);
-            if (serialized.hasKey("x", 3) && serialized.hasKey("y", 3) && serialized.hasKey("z", 3)) {
-               int x = serialized.getInteger("x");
-               int y = serialized.getInteger("y");
-               int z = serialized.getInteger("z");
-               if (x >> 4 == chunk.xPosition && z >> 4 == chunk.zPosition && y >= 0 && y < 256) {
-                  TileEntity tile = (TileEntity)chunk.chunkTileEntityMap.get(new ChunkPosition(x & 15, y, z & 15));
-                  if (tile != null && tile.xCoord == x && tile.yCoord == y && tile.zCoord == z) {
-                     if (loading) {
-                        restoreIdentity(tile, serialized);
-                     } else {
-                        writeIdentity(tile, serialized);
-                     }
+         transferIdentities(chunk, level.getTagList("TileEntities", 10), loading);
+      }
+   }
+
+   private static void transferIdentities(Chunk chunk, NBTTagList tiles, boolean loading) {
+      for (int i = 0; i < tiles.tagCount(); i++) {
+         NBTTagCompound serialized = tiles.getCompoundTagAt(i);
+         if (serialized.hasKey("x", 3) && serialized.hasKey("y", 3) && serialized.hasKey("z", 3)) {
+            int x = serialized.getInteger("x");
+            int y = serialized.getInteger("y");
+            int z = serialized.getInteger("z");
+            if (x >> 4 == chunk.xPosition && z >> 4 == chunk.zPosition) {
+               TileEntity tile = (TileEntity)chunk.chunkTileEntityMap.get(new ChunkPosition(x & 15, y, z & 15));
+               if (tile != null && tile.xCoord == x && tile.yCoord == y && tile.zCoord == z) {
+                  if (loading) {
+                     restoreIdentity(tile, serialized);
+                  } else {
+                     writeIdentity(tile, serialized);
                   }
                }
             }

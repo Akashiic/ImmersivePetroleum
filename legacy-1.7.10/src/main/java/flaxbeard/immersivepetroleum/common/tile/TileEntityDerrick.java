@@ -734,11 +734,7 @@ public final class TileEntityDerrick extends TileEntityMultiblockPart implements
             this.cachedWell = null;
             this.cachedTaps = null;
 
-            for (int y = this.yCoord - 1; y >= 0; y--) {
-               if (!this.worldObj.blockExists(this.xCoord, y, this.zCoord)) {
-                  return null;
-               }
-
+            for (int y = this.yCoord - 1; this.worldObj.blockExists(this.xCoord, y, this.zCoord); y--) {
                Block block = this.worldObj.getBlock(this.xCoord, y, this.zCoord);
                if (block == PetroleumBlocks.WELL) {
                   TileEntity tile = this.worldObj.getTileEntity(this.xCoord, y, this.zCoord);

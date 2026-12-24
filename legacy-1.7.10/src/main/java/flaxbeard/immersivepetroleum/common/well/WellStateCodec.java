@@ -92,7 +92,7 @@ public final class WellStateCodec {
                }
 
                int[] pipeYs = tag.getIntArray("physicalPipeYs");
-               if (pipeYs.length > 256) {
+               if (pipeYs.length > WellState.MAX_WORLD_Y - WellState.MIN_WORLD_Y + 1) {
                   throw new IllegalArgumentException("too many physical pipe Ys in NBT");
                } else {
                   Set<Integer> uniqueYs = new HashSet<>();

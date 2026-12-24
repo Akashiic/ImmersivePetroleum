@@ -22,7 +22,7 @@ public final class MolotovFirePlacement {
    }
 
    public static boolean nativeWindowLoaded(World world, int x, int y, int z) {
-      if (y >= 1 && y < 255) {
+      if (world.blockExists(x, y - 1, z) && y < 255) {
          for (int cx = x - 22 >> 4; cx <= x + 22 >> 4; cx++) {
             for (int cz = z - 22 >> 4; cz <= z + 22 >> 4; cz++) {
                if (!world.getChunkProvider().chunkExists(cx, cz)) {
