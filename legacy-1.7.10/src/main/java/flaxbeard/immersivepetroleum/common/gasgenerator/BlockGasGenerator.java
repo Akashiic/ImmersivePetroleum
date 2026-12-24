@@ -1,7 +1,7 @@
 package flaxbeard.immersivepetroleum.common.gasgenerator;
 
+import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.ImmersiveEngineering;
-import blusunrize.immersiveengineering.common.IEContent;
 import java.util.ArrayList;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
@@ -51,7 +51,7 @@ public final class BlockGasGenerator extends BlockContainer {
       } else {
          TileEntityGasGenerator tile = (TileEntityGasGenerator)raw;
          ItemStack held = player.getCurrentEquippedItem();
-         if (held != null && held.getItem() == IEContent.itemTool && held.getItemDamage() == 0 && tile.rotate()) {
+         if (Utils.isHammer(held) && tile.rotate()) {
             return true;
          } else if (tile.interactContainer(player)) {
             flaxbeard.immersivepetroleum.common.achievements.PetroleumAchievements.grant(player, "gas_generator");

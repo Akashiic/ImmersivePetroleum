@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.projector;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -93,8 +93,8 @@ public final class ProjectorProbe {
       grid.setInventorySlotContents(0, new ItemStack(Blocks.glass));
       grid.setInventorySlotContents(3, new ItemStack(Items.iron_ingot));
       grid.setInventorySlotContents(7, new ItemStack(Items.iron_ingot));
-      grid.setInventorySlotContents(4, new ItemStack(IEContent.blockMetalDevice2, 1, 3));
-      grid.setInventorySlotContents(8, new ItemStack(IEContent.blockWoodenDecoration, 1, 0));
+      grid.setInventorySlotContents(4, IEParts.stack("lantern"));
+      grid.setInventorySlotContents(8, IEParts.stack("treated_wood_horizontal"));
       ItemStack item = CraftingManager.getInstance().findMatchingRecipe(grid, w);
       require(item != null && item.getItem() == PetroleumProjectorContent.ITEM_PROJECTOR, "survival recipe");
       FakePlayer p = player(w);
@@ -146,7 +146,7 @@ public final class ProjectorProbe {
             int y = 80 + cell.y;
             int z = az + transform.localZ(cell.x, cell.z);
             require(
-               w.setBlock(x, y, z, cell.block, cell.worldMeta, 2) || w.getBlock(x, y, z) == cell.block && w.getBlockMetadata(x, y, z) == cell.worldMeta,
+               IEParts.place(w, x, y, z, cell.block, cell.worldMeta, 2) || w.getBlock(x, y, z) == cell.block && w.getBlockMetadata(x, y, z) == cell.worldMeta,
                "material fixture placement"
             );
             require(cell.matches(w, x, y, z), "actual formation material refused " + template.id + " " + cell.x + "," + cell.y + "," + cell.z);

@@ -1,0 +1,6 @@
+Concreto Asfáltico
+Material de Rodovia
+<&asphalt0>O concreto asfáltico é uma alternativa mais escura e alcatroada ao concreto comum. O asfalto usa betume como aglutinante no lugar da argila, o que faz do concreto asfáltico um subproduto da destilação do <link;immersivepetroleum:fluids;petróleo bruto;crude>.<np>
+O concreto asfáltico pode ser cortado em escadas e lajes, mas não em fatias como o concreto.
+
+A pista lisa e durável feita de concreto asfáltico e suas formas cortadas é ótima como estrada, dando 20% a mais de velocidade de movimento.

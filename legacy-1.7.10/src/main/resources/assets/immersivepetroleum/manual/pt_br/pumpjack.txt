@@ -1,0 +1,13 @@
+Pumpjack
+Bombeia, bombeia
+<&pumpjack0>
+A Pumpjack é uma máquina que bombeia líquidos das cabeças de poço criadas pela <link;immersivepetroleum:derrick;Derrick>.
+A estrutura é formada usando o Martelo de Engenheiro no bloco de engenharia pesada da segunda camada.<np>
+A Pumpjack é o burro de carga da extração de petróleo: produz uma quantidade lenta mas constante de líquido, erguendo-o por uma válvula de mão única para compensar a falta de pressão do poço. Poços que ainda têm pressão vencem a válvula e jorram líquido.
+
+Para funcionar, a conexão do tubo de cabeça deve ficar logo acima da cabeça de poço, para que o conjunto da válvula possa descer por ela.<np>
+A Pumpjack usa <config;i;pumpjack_consumption> Flux/t para bombear líquido a <config;i;pumpjack_speed> mB/t. Os líquidos saem pelas portas laterais com pontos laranja.
+
+Um reservatório de petróleo médio leva <config;i;pumpjack_days> dias para se esgotar com uma Pumpjack. Alguns reservatórios, quando a pressão hidrostática fica abaixo do equilíbrio, repõem fluido que a Pumpjack pode continuar extraindo.
+
+Um sinal de redstone no painel de controle para o motor; isso pode ser invertido com a Chave de Fenda de Engenheiro.<np>§lConexões§r: A energia entra na tomada em cima da carcaça do motor, ao lado do painel de controle. As duas portas laterais junto à base (pontos laranja) liberam o fluido bombeado. Um sinal de redstone no painel de controle para o motor. O cano de sucção precisa ficar bem em cima da cabeça do poço.

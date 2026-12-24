@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.blocks;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.util.Utils;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityHydrotreater;
 import java.util.ArrayList;
@@ -53,7 +53,7 @@ public final class BlockHydrotreaterMultiblock extends BlockContainer {
             TileEntityHydrotreater tile = (TileEntityHydrotreater)raw;
             if (tile.master() != null && tile.isFormed()) {
                ItemStack held = player.getCurrentEquippedItem();
-               if (held != null && held.getItem() == IEContent.itemTool && held.getItemDamage() == 0 && player.isSneaking()) {
+               if (Utils.isHammer(held) && player.isSneaking()) {
                   if (world.isRemote) {
                      return true;
                   } else {

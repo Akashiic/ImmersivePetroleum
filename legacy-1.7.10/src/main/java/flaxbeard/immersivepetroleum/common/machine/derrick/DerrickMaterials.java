@@ -1,11 +1,9 @@
 package flaxbeard.immersivepetroleum.common.machine.derrick;
 
 import blusunrize.immersiveengineering.common.IEContent;
-import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
-import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 public final class DerrickMaterials {
@@ -22,9 +20,9 @@ public final class DerrickMaterials {
          case REDSTONE_ENGINEERING:
             return IEContent.blockMetalDecoration2;
          case FLUID_PIPE:
-            return IEContent.blockMetalDevice2;
+            return IEContent.blockFluidPipe;
          case STEEL_GRATING_SLAB_TOP:
-            return PetroleumBlocks.STEEL_GRATING_SLAB;
+            return IEContent.blockScaffoldingSlabs;
          default:
             throw new IllegalArgumentException("Unknown Derrick component " + component);
       }
@@ -43,9 +41,9 @@ public final class DerrickMaterials {
          case REDSTONE_ENGINEERING:
             return 3;
          case FLUID_PIPE:
-            return 5;
+            return 0;
          case STEEL_GRATING_SLAB_TOP:
-            return 8;
+            return IEParts.GRATE_TOP;
          default:
             throw new IllegalArgumentException("Unknown Derrick component " + component);
       }
@@ -55,11 +53,10 @@ public final class DerrickMaterials {
       if (world != null && pos != null && component != null && world.blockExists(pos.x, pos.y, pos.z)) {
          if (world.getBlock(pos.x, pos.y, pos.z) != getBlock(component) || world.getBlockMetadata(pos.x, pos.y, pos.z) != getWorldMeta(component)) {
             return false;
-         } else if (component != DerrickStructure.Component.FLUID_PIPE) {
-            return true;
+         } else if (component == DerrickStructure.Component.STEEL_GRATING_SLAB_TOP) {
+            return IEParts.isTopSlab(world, pos.x, pos.y, pos.z);
          } else {
-            TileEntity tile = world.getTileEntity(pos.x, pos.y, pos.z);
-            return tile instanceof TileEntityFluidPipe && ((TileEntityFluidPipe)tile).scaffoldCovering == null;
+            return component != DerrickStructure.Component.FLUID_PIPE || IEParts.isPlainPipe(world, pos.x, pos.y, pos.z);
          }
       } else {
          return false;
@@ -67,7 +64,7 @@ public final class DerrickMaterials {
    }
 
    public static ItemStack stackFor(DerrickStructure.Component component) {
-      int meta = component == DerrickStructure.Component.STEEL_GRATING_SLAB_TOP ? 0 : getWorldMeta(component);
+      int meta = getWorldMeta(component);
       return new ItemStack(getBlock(component), 1, meta);
    }
 

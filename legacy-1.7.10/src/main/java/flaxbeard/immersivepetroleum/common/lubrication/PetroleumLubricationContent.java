@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.lubrication;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -51,7 +52,7 @@ public final class PetroleumLubricationContent {
             GameRegistry.addRecipe(
                new ShapedOreRecipe(
                   new ItemStack(BLOCK_AUTO_LUBRICATOR),
-                  new Object[]{" G ", "G G", "TPT", 'G', "blockGlass", 'T', "plankTreatedWood", 'P', new ItemStack(IEContent.blockMetalDevice2, 1, 5)}
+                  new Object[]{" G ", "G G", "TPT", 'G', "blockGlass", 'T', "plankTreatedWood", 'P', IEParts.stack("fluid_pipe")}
                )
             );
             GameRegistry.addRecipe(

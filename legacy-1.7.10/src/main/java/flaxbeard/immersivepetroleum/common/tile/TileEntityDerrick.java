@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.tile;
 
+import net.minecraftforge.fluids.FluidContainerRegistry;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMultiblockPart;
 import cofh.api.energy.EnergyStorage;
@@ -29,7 +30,6 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
-import net.minecraft.init.Items;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -337,38 +337,20 @@ public final class TileEntityDerrick extends TileEntityMultiblockPart implements
       if (m != null && m.serverAvailable() && m.isUseableByPlayer(player)) {
          ItemStack held = player.getCurrentEquippedItem();
          if (held != null && held.stackSize == 1) {
-            boolean waterBucket = held.getItem() == Items.water_bucket;
-            if (!waterBucket && held.getItem() != PetroleumItems.CONCRETE_BUCKET) {
+            FluidStack offered = FluidContainerRegistry.getFluidForFilledItem(held);
+            if (offered == null || offered.getFluid() != FluidRegistry.WATER && offered.getFluid() != IEContent.fluidConcrete) {
                return false;
             } else {
-               FluidStack offered = waterBucket ? new FluidStack(FluidRegistry.WATER, 1000) : PetroleumItems.CONCRETE_BUCKET.getFluid(held);
                if (offered != null && offered.amount > 0 && offered.amount <= 1000) {
                   try {
                      TileEntityWell well = m.findWell(false);
                      if (well != null && well.isStateValid()) {
                         String name = offered.getFluid().getName();
-                        int accepted = 0;
-
-                        for (int candidate = offered.amount; candidate > 0; candidate -= Math.min(125, candidate)) {
-                           accepted = well.fillDerrickTank(m.fluidState, name, candidate, m.realPipeLength(well), true);
-                           if (accepted > 0) {
-                              break;
-                           }
-                        }
-
-                        if (accepted <= 0) {
+                        int accepted = well.fillDerrickTank(m.fluidState, name, offered.amount, m.realPipeLength(well), true);
+                        if (accepted < offered.amount) {
                            return false;
                         } else {
-                           ItemStack remainder = new ItemStack(Items.bucket);
-                           if (accepted < offered.amount) {
-                              remainder = new ItemStack(PetroleumItems.CONCRETE_BUCKET);
-                              FluidStack remaining = offered.copy();
-                              remaining.amount -= accepted;
-                              if (PetroleumItems.CONCRETE_BUCKET.fill(remainder, remaining, true) != remaining.amount) {
-                                 return false;
-                              }
-                           }
-
+                           ItemStack remainder = FluidContainerRegistry.drainFluidContainer(held);
                            int committed = well.fillDerrickTank(m.fluidState, name, accepted, m.realPipeLength(well), false);
                            if (committed != accepted) {
                               if (committed > 0) {
@@ -975,9 +957,9 @@ public final class TileEntityDerrick extends TileEntityMultiblockPart implements
 
    private static boolean validPipe(ItemStack stack) {
       return stack != null
-         && IEContent.blockMetalDevice2 != null
-         && stack.getItem() == Item.getItemFromBlock(IEContent.blockMetalDevice2)
-         && stack.getItemDamage() == 5
+         && IEContent.blockFluidPipe != null
+         && stack.getItem() == Item.getItemFromBlock(IEContent.blockFluidPipe)
+         && stack.getItemDamage() == 0
          && !stack.hasTagCompound();
    }
 
@@ -1350,7 +1332,7 @@ public final class TileEntityDerrick extends TileEntityMultiblockPart implements
       @Override
       public void restoreOne() {
          if (TileEntityDerrick.this.pipeStack == null) {
-            TileEntityDerrick.this.pipeStack = new ItemStack(IEContent.blockMetalDevice2, 1, 5);
+            TileEntityDerrick.this.pipeStack = new ItemStack(IEContent.blockFluidPipe, 1, 0);
          } else {
             if (!TileEntityDerrick.validPipe(TileEntityDerrick.this.pipeStack) || TileEntityDerrick.this.pipeStack.stackSize >= 64) {
                throw new IllegalStateException("pipe rollback overflow");

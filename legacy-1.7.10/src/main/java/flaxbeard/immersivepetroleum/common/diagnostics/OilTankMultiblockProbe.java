@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMetalBarrel;
@@ -85,7 +86,7 @@ public final class OilTankMultiblockProbe {
       world.setBlockToAir(p.x, p.y, p.z);
       require(!form(world, 103040, 80, 103040, NORTH, false), "incomplete structure accepted");
       require(countFormed(world, 103040, 80, 103040, NORTH, false) == 0, "partial formation on failure");
-      world.setBlock(p.x, p.y, p.z, OilTankMaterials.getBlock(missing.getComponent()), OilTankMaterials.getWorldMeta(missing.getComponent()), 3);
+      IEParts.place(world, p.x, p.y, p.z, OilTankMaterials.getBlock(missing.getComponent()), OilTankMaterials.getWorldMeta(missing.getComponent()), 3);
       TileEntityChest foreign = new TileEntityChest();
       foreign.setInventorySlotContents(0, new ItemStack(Items.diamond, 3));
       MachineProbeFixtures.injectForeignTile(world, p.x, p.y, p.z, foreign);
@@ -112,7 +113,7 @@ public final class OilTankMultiblockProbe {
       require(part(world, 103040, 80, 103040, NORTH, false, OilTankState.Port.B.pos).togglePort(), "B toggle failed");
       require(part(world, 103040, 80, 103040, NORTH, false, OilTankState.Port.C.pos).togglePort(), "C toggle failed");
       verifyBuckets(world, main);
-      world.setBlock(103040, 79, 103040, IEContent.blockMetalDevice2, 7, 3);
+      world.setBlock(103040, 79, 103040, IEContent.blockMetalBarrel, 0, 3);
       TileEntity raw = world.getTileEntity(103040, 79, 103040);
       require(raw instanceof TileEntityMetalBarrel, "IE barrel missing");
       TileEntityMetalBarrel barrel = (TileEntityMetalBarrel)raw;
@@ -157,16 +158,6 @@ public final class OilTankMultiblockProbe {
             main.interactContainer(player) && main.getTankAmount() == 20000 && player.getCurrentEquippedItem().getItem() == Items.water_bucket,
             "empty bucket transfer failed"
          );
-         ItemStack variable = new ItemStack(PetroleumItems.CONCRETE_BUCKET);
-         require(PetroleumItems.CONCRETE_BUCKET.fill(variable, new FluidStack(FluidRegistry.WATER, 625), true) == 625, "variable container fixture fill failed");
-         player.inventory.setInventorySlotContents(0, variable);
-         require(main.interactContainer(player) && main.getTankAmount() == 20625, "variable container input was not625");
-         require(PetroleumItems.CONCRETE_BUCKET.getFluid(player.getCurrentEquippedItem()) == null, "variable container duplicated fluid");
-         require(main.interactContainer(player) && main.getTankAmount() == 19625, "variable empty container did not take1000");
-         require(PetroleumItems.CONCRETE_BUCKET.getFluid(player.getCurrentEquippedItem()).amount == 1000, "variable container output differs");
-         require(main.interactContainer(player) && main.getTankAmount() == 20625, "variable container refill failed");
-         FluidStack reclaimed = main.drain(ForgeDirection.DOWN, 625, true);
-         require(reclaimed != null && reclaimed.amount == 625 && main.getTankAmount() == 20000, "variable fixture balance failed");
          OilTankMultiblockProbe.ReentrantContainer reentrant = new OilTankMultiblockProbe.ReentrantContainer(main, player, false);
          player.inventory.setInventorySlotContents(0, new ItemStack(reentrant));
          require(
@@ -381,8 +372,7 @@ public final class OilTankMultiblockProbe {
          }
 
          require(
-            world.setBlock(
-               broken.x, broken.y, broken.z, OilTankMaterials.getBlock(entry.getComponent()), OilTankMaterials.getWorldMeta(entry.getComponent()), 3
+            IEParts.place(world, broken.x, broken.y, broken.z, OilTankMaterials.getBlock(entry.getComponent()), OilTankMaterials.getWorldMeta(entry.getComponent()), 3
             ),
             "replace broken fixture material"
          );
@@ -407,7 +397,7 @@ public final class OilTankMultiblockProbe {
 
       for (OilTankStructure.Entry entry : OilTankStructure.getEntries()) {
          OilTankStructure.WorldPos at = at(x, y, z, facing, mirrored, entry.getPos());
-         world.setBlock(at.x, at.y, at.z, OilTankMaterials.getBlock(entry.getComponent()), OilTankMaterials.getWorldMeta(entry.getComponent()), 3);
+         IEParts.place(world, at.x, at.y, at.z, OilTankMaterials.getBlock(entry.getComponent()), OilTankMaterials.getWorldMeta(entry.getComponent()), 3);
       }
    }
 

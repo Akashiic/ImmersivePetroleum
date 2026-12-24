@@ -1,11 +1,10 @@
 package flaxbeard.immersivepetroleum.common.gasgenerator;
 
-import blusunrize.immersiveengineering.api.TargetingInfo;
-import blusunrize.immersiveengineering.api.energy.IImmersiveConnectable;
-import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler;
-import blusunrize.immersiveengineering.api.energy.WireType;
-import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler.AbstractConnection;
-import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler.Connection;
+import blusunrize.immersiveengineering.api.wires.Connection;
+import blusunrize.immersiveengineering.api.wires.ConnectionPoint;
+import blusunrize.immersiveengineering.api.wires.IImmersiveConnectable;
+import blusunrize.immersiveengineering.api.wires.WireType;
+import blusunrize.immersiveengineering.api.wires.localhandlers.EnergyTransferHandler;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.blocks.TileEntityImmersiveConnectable;
 import blusunrize.immersiveengineering.common.blocks.IEBlockInterfaces.IBlockOverlayText;
@@ -15,7 +14,8 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import flaxbeard.immersivepetroleum.client.gasgenerator.GasGeneratorClient;
 import flaxbeard.immersivepetroleum.common.PetroleumConfig;
-import java.util.Set;
+import java.util.Collection;
+import java.util.Collections;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -24,6 +24,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -35,7 +36,7 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidContainerItem;
 import net.minecraftforge.fluids.IFluidHandler;
 
-public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable implements IEnergyHandler, IFluidHandler, IBlockOverlayText {
+public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable implements IEnergyHandler, IFluidHandler, IBlockOverlayText, EnergyTransferHandler.EnergyConnector {
    private GasGeneratorState state = new GasGeneratorState(storageCapacity());
    private NBTBase invalidState;
    private NBTTagCompound invalidEnvelope;
@@ -48,7 +49,7 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
    private boolean placementPending;
    private transient long outputTick = Long.MIN_VALUE;
    private transient int outputSpent;
-   private final transient GasGeneratorWireNetwork wires = new GasGeneratorWireNetwork();
+   private WireType wireType;
    private final transient Runnable checkpoint = new Runnable() {
       @Override
       public void run() {
@@ -65,7 +66,17 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
       return Math.max(1, Config.getInt("capacitorLV_output"));
    }
 
-   public ForgeDirection getFacing() {
+   public int getFacing() {
+      return this.facing;
+   }
+
+   public void setFacing(int facing) {
+      this.facing = facing;
+      this.checkpoint.run();
+      this.sync();
+   }
+
+   public ForgeDirection getFront() {
       return ForgeDirection.getOrientation(this.facing);
    }
 
@@ -130,23 +141,8 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
       if (!this.usable()) {
          return false;
       } else {
-         this.facing = this.getFacing().getRotation(ForgeDirection.UP).ordinal();
-         Set<Connection> attached = ImmersiveNetHandler.INSTANCE
-            .getConnections(this.worldObj, new ChunkCoordinates(this.xCoord, this.yCoord, this.zCoord));
-         if (attached != null) {
-            for (Connection edge : attached) {
-               edge.catenaryVertices = null;
-               Set<Connection> reverse = ImmersiveNetHandler.INSTANCE.getConnections(this.worldObj, edge.end);
-               if (reverse != null) {
-                  for (Connection other : reverse) {
-                     if (other.hasSameConnectors(edge)) {
-                        other.catenaryVertices = null;
-                     }
-                  }
-               }
-            }
-         }
-
+         this.facing = this.getFront().getRotation(ForgeDirection.UP).ordinal();
+         this.updateWireEnds();
          this.checkpoint.run();
          this.sync();
          return true;
@@ -201,23 +197,7 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
                this.busy = true;
 
                try {
-                  if (this.limitType != null && this.remainingOutput() > 0) {
-                     Set<AbstractConnection> routes = this.wires
-                        .routes(this.worldObj, new ChunkCoordinates(this.xCoord, this.yCoord, this.zCoord));
-                     if (routes != null) {
-                        for (AbstractConnection route : routes) {
-                           if (this.remainingOutput() <= 0 || this.state.isQuarantined() || !this.owned()) {
-                              break;
-                           }
-
-                           this.outputSpent = this.outputSpent
-                              + this.state
-                                 .push(this.remainingOutput(), GasGeneratorWireNetwork.output(this.worldObj, route, maxOutput()), this.checkpoint);
-                        }
-                     }
-                  }
-
-                  final ForgeDirection side = this.getFacing();
+                  final ForgeDirection side = this.getFront();
                   int x = this.xCoord + side.offsetX;
                   int z = this.zCoord + side.offsetZ;
                   final TileEntity raw = this.worldObj.blockExists(x, this.yCoord, z)
@@ -269,7 +249,7 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
    }
 
    public boolean canConnectEnergy(ForgeDirection side) {
-      return side == ForgeDirection.UNKNOWN || side == this.getFacing();
+      return side == ForgeDirection.UNKNOWN || side == this.getFront();
    }
 
    public int receiveEnergy(ForgeDirection side, int amount, boolean simulate) {
@@ -624,46 +604,50 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
       }
    }
 
-   protected boolean canTakeLV() {
-      return true;
+   public boolean canConnectCable(WireType cable, ConnectionPoint target, ChunkCoordinates offset) {
+      return !this.isBusy()
+         && !this.published
+         && !this.isQuarantined()
+         && this.wireType == null
+         && (WireType.LV_CATEGORY.equals(cable.getCategory()) || WireType.MV_CATEGORY.equals(cable.getCategory()));
    }
 
-   protected boolean canTakeMV() {
-      return true;
-   }
-
-   public boolean canConnectCable(WireType cable, TargetingInfo target) {
-      return !this.isBusy() && !this.published && !this.isQuarantined() && this.limitType == null && (cable == WireType.COPPER || cable == WireType.ELECTRUM);
-   }
-
-   public void connectCable(WireType cable, TargetingInfo target) {
-      if (this.canConnectCable(cable, target)) {
-         super.connectCable(cable, target);
-         this.wires.reset();
-         this.checkpoint.run();
-      }
-   }
-
-   public void removeCable(Connection connection) {
-      super.removeCable(connection);
-      this.wires.reset();
+   public void connectCable(WireType cable, ConnectionPoint target, IImmersiveConnectable other, ConnectionPoint otherTarget) {
+      this.wireType = cable;
       this.checkpoint.run();
    }
 
-   public boolean isEnergyOutput() {
+   public void removeCable(Connection connection, ConnectionPoint attachedPoint) {
+      this.wireType = null;
+      this.checkpoint.run();
+   }
+
+   public Vec3 getConnectionOffset(ConnectionPoint here, ConnectionPoint other, WireType type) {
+      return Vec3.createVectorHelper(0.5 + this.getFront().offsetX * 0.5, 0.5, 0.5 + this.getFront().offsetZ * 0.5);
+   }
+
+   public Collection<ResourceLocation> getRequestedHandlers() {
+      return Collections.singleton(EnergyTransferHandler.ID);
+   }
+
+   public boolean isSource(ConnectionPoint point) {
+      return true;
+   }
+
+   public boolean isSink(ConnectionPoint point) {
       return false;
    }
 
-   public boolean allowEnergyToPass(Connection connection) {
-      return false;
+   public int getAvailableEnergy() {
+      return this.usable() ? Math.min(this.remainingOutput(), this.state.getEnergy()) : 0;
    }
 
-   public Vec3 getRaytraceOffset(IImmersiveConnectable other) {
-      return this.getConnectionOffset(null);
-   }
-
-   public Vec3 getConnectionOffset(Connection connection) {
-      return Vec3.createVectorHelper(0.5 + this.getFacing().offsetX * 0.5, 0.5, 0.5 + this.getFacing().offsetZ * 0.5);
+   public void extractEnergy(int amount) {
+      int taken = this.state.extract(amount, false);
+      if (taken > 0) {
+         this.outputSpent += taken;
+         this.checkpoint.run();
+      }
    }
 
    public void invalidate() {
@@ -672,12 +656,10 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
          this.checkpoint.run();
       }
 
-      this.wires.reset();
       super.invalidate();
    }
 
    public void onChunkUnload() {
-      this.wires.reset();
       super.onChunkUnload();
    }
 
@@ -700,6 +682,10 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
       super.writeCustomNBT(tag, description);
       tag.setBoolean("placementPending", this.placementPending);
       tag.setInteger("facing", this.facing);
+      if (this.wireType != null) {
+         tag.setString("wiretype", this.wireType.getUniqueName());
+      }
+
       tag.setBoolean("published", this.published);
       tag.setBoolean("publicationUncertain", this.publicationUncertain);
       tag.setTag("generatorState", (NBTBase)(this.invalidState == null ? this.state.write() : this.invalidState.copy()));
@@ -710,7 +696,7 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
    }
 
    public void readCustomNBT(NBTTagCompound tag, boolean description) {
-      this.limitType = null;
+      this.wireType = null;
       super.readCustomNBT(tag, description);
       this.invalidEnvelope = tag.hasKey("invalidEnvelope", 10) ? (NBTTagCompound)tag.getCompoundTag("invalidEnvelope").copy() : null;
       this.invalidState = null;
@@ -723,9 +709,7 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
             "x",
             "y",
             "z",
-            "limitType",
-            "prevPos",
-            "connectionList",
+            "wiretype",
             "placementPending",
             "facing",
             "published",
@@ -752,14 +736,6 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
             }
          }
 
-         if (tag.hasKey("prevPos") && (!tag.hasKey("prevPos", 11) || tag.getIntArray("prevPos").length != 4)) {
-            throw new IllegalArgumentException("previous wire position");
-         }
-
-         if (tag.hasKey("connectionList") && !tag.hasKey("connectionList", 9)) {
-            throw new IllegalArgumentException("connection list");
-         }
-
          if (tag.hasKey("placementPending")) {
             GasGeneratorState.strictBoolean(tag, "placementPending");
          }
@@ -774,8 +750,8 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
 
          GasGeneratorState.strictBoolean(tag, "published");
          GasGeneratorState.strictBoolean(tag, "publicationUncertain");
-         if (tag.hasKey("limitType") && (!tag.hasKey("limitType", 8) || this.limitType != WireType.COPPER && this.limitType != WireType.ELECTRUM)) {
-            throw new IllegalArgumentException("wire");
+         if (tag.hasKey("wiretype")) {
+            this.wireType = WireType.getValue(tag.getString("wiretype"));
          }
 
          if (!tag.hasKey("generatorState")) {
@@ -799,8 +775,6 @@ public final class TileEntityGasGenerator extends TileEntityImmersiveConnectable
          this.publicationUncertain = true;
          this.clientActive = false;
       }
-
-      this.wires.reset();
    }
 
    public String[] getOverlayText(EntityPlayer player, MovingObjectPosition hit, boolean hammer) {

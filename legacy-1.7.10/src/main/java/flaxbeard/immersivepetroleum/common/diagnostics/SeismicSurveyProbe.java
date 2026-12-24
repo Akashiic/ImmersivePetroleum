@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.common.IEContent;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -101,16 +102,16 @@ public final class SeismicSurveyProbe {
          }
       }, 3, 3);
       ItemStack scaffold = new ItemStack(IEContent.blockMetalDecoration, 1, 1);
-      ItemStack barrel = new ItemStack(IEContent.itemMaterial, 1, 7);
+      ItemStack barrel = IEParts.stack("gunpart_barrel");
       grid.setInventorySlotContents(0, scaffold.copy());
       grid.setInventorySlotContents(1, barrel.copy());
-      grid.setInventorySlotContents(2, new ItemStack(IEContent.itemMaterial, 1, 10));
+      grid.setInventorySlotContents(2, IEParts.stack("gunpart_hammer"));
       grid.setInventorySlotContents(3, scaffold.copy());
       grid.setInventorySlotContents(4, barrel.copy());
       grid.setInventorySlotContents(5, scaffold.copy());
-      grid.setInventorySlotContents(6, new ItemStack(IEContent.itemMaterial, 1, 11));
+      grid.setInventorySlotContents(6, IEParts.stack("component_iron"));
       grid.setInventorySlotContents(7, new ItemStack(IEContent.blockMetalDecoration, 1, 7));
-      grid.setInventorySlotContents(8, new ItemStack(IEContent.itemMaterial, 1, 11));
+      grid.setInventorySlotContents(8, IEParts.stack("component_iron"));
       ItemStack crafted = CraftingManager.getInstance().findMatchingRecipe(grid, world);
       require(
          crafted != null && crafted.getItem() == Item.getItemFromBlock(PetroleumSurveyContent.BLOCK_SEISMIC_SURVEY) && crafted.stackSize == 1,

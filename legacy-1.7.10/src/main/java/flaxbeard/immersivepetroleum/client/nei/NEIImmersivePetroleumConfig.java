@@ -5,10 +5,13 @@ import codechicken.nei.api.IConfigureNEI;
 import codechicken.nei.event.NEIRegisterHandlerInfosEvent;
 import codechicken.nei.recipe.HandlerInfo;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.registry.GameData;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import flaxbeard.immersivepetroleum.common.PetroleumConfig;
+import flaxbeard.immersivepetroleum.common.PetroleumItems;
 import flaxbeard.immersivepetroleum.common.compat.recipes.PetroleumRecipeView;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 
 @SideOnly(Side.CLIENT)
@@ -39,13 +42,10 @@ public final class NEIImmersivePetroleumConfig implements IConfigureNEI {
             info.setMultipleWidgetsAllowed(false);
             info.setAllowOverflowX(false);
             info.setAllowOverflowY(true);
-            String icon = family == PetroleumRecipeView.Family.DISTILLATION
-               ? "bitumen"
-               : (family == PetroleumRecipeView.Family.HYDROTREATER ? "sulfur_dust" : "petcoke");
-            if (!info.setItem("immersivepetroleum:" + icon, null)) {
-               throw new IllegalStateException("Missing registered NEI tab icon: " + icon);
-            }
-
+            ItemStack icon = family == PetroleumRecipeView.Family.DISTILLATION
+               ? new ItemStack(PetroleumItems.BITUMEN)
+               : family == PetroleumRecipeView.Family.HYDROTREATER ? PetroleumItems.sulfurDust(1) : new ItemStack(PetroleumItems.PETCOKE);
+            info.setItem(GameData.getItemRegistry().getNameForObject(icon.getItem()) + ":" + icon.getItemDamage(), null);
             event.registerHandlerInfo(info);
          }
       }

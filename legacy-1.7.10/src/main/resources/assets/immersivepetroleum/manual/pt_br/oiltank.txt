@@ -1,0 +1,12 @@
+Tanque de Petróleo
+Banheira para cavalheiros
+<&oiltank0>
+O Tanque de Petróleo é um tanque de líquidos autonivelante, maior que o <link;tank;Tanque de Fluido> comum, com portas de fluido nas laterais, no topo e na base. Ele armazena 1024B de qualquer fluido que não seja gás.<np>
+O Tanque de Petróleo se nivela com outros Tanques de Petróleo não configurados ao lado dele, em linha, deixando todos com nível aproximadamente igual sempre que entra fluido.
+
+As portas laterais podem ser configuradas com o martelo para entrada ou saída; as portas do topo e da base não são configuráveis. Ambas recebem fluido, mas só a porta da base dá saída.<np>
+Pela grande capacidade e pelo autonivelamento, o tanque combina bem com a <link;immersivepetroleum:derrick;Derrick> na fase de jorro, evitando estouros do poço por armazenamento cheio e alta pressão.
+
+Um comparador na porta de redstone do tanque lê o nível do tanque inteiro numa escala de 0 a 15. Um comparador em uma das camadas dá um sinal proporcional à altura em que ele está.
+
+Por exemplo, um comparador na segunda camada não emite sinal até o tanque estar 1/4 cheio e chega a 15 quando o tanque está pela metade ou mais.<np>§lConexões§r: A porta de cima só recebe fluido. A porta de baixo é uma saída fixa. As quatro portas laterais (A a D, duas de cada lado) mostram uma marca azul quando recebem fluido e laranja quando liberam; bata nelas com o Martelo de Engenheiro para trocar. Um comparador nas portas de redstone lê o nível do tanque.

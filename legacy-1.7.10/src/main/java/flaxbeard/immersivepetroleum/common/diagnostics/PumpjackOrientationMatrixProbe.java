@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
 import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
 import flaxbeard.immersivepetroleum.common.machine.pumpjack.PumpjackMaterials;
@@ -53,7 +54,7 @@ final class PumpjackOrientationMatrixProbe {
       for (PumpjackStructure.Entry entry : PumpjackStructure.getEntries()) {
          PumpjackStructure.WorldPos pos = PumpjackStructure.toWorld(masterX, masterY, masterZ, facing, mirrored, entry.getPos());
          require(
-            world.setBlock(pos.x, pos.y, pos.z, PumpjackMaterials.getBlock(entry.getComponent()), PumpjackMaterials.getMeta(entry.getComponent()), 3),
+            IEParts.place(world, pos.x, pos.y, pos.z, PumpjackMaterials.getBlock(entry.getComponent()), PumpjackMaterials.getMeta(entry.getComponent()), 3),
             "template placement failed at " + pos
          );
       }

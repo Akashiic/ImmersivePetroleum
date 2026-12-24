@@ -1,0 +1,19 @@
+Projetor de Multiblocos
+Instruções valiosíssimas
+<&projector0>Na hora de montar grandes estruturas multibloco, consultar o Manual do Engenheiro toda hora ficou cansativo. Criando um projetor primitivo, você acredita que pode projetar os esquemas dessas estruturas no mundo para usar como molde.<np>
+A interface pode assustar no começo, mas é bem simples.
+
+O lado esquerdo mostra a lista de todos os multiblocos existentes.
+Ao escolher um, o multibloco pronto aparece no lado direito, e o nome do multibloco escolhido aparece sobre a própria interface.
+
+O centro tem os botões para mudar a rotação e o espelhamento; a rotação atual é indicada por §0§lN§r, §0§lS§r, §0§lL§r ou §0§lO§r acima dos botões de rotação.<np>
+Quando estiver satisfeito com a escolha, clique em §2§lConfirmar§r, o que trava a seleção e fecha a interface.
+
+Clicar em §4§lCancelar§r apenas fecha a interface sem fazer nada.
+
+Agachar e clicar com o botão direito no ar alterna entre o Modo Projeção e o Modo Seleção.<np>
+Segurar um Projetor mostra a estrutura. Apertar §0§l<keybind;key.immersivepetroleum.projector.flip>§r espelha a estrutura, e agachar enquanto rola o mouse a gira. Clicar com o botão direito trava a imagem no lugar, onde ela fica visível enquanto o Projetor estiver na sua barra de atalhos.
+
+Agachar e clicar com o botão direito com um projetor que tem uma imagem travada destrava a imagem.
+
+No modo Criativo, agachar ao travar a imagem constrói o multibloco automaticamente.

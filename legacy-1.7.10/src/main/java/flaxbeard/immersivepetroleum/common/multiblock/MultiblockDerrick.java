@@ -9,6 +9,7 @@ import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickMaterials;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickStructure;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityDerrick;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -296,13 +298,20 @@ public final class MultiblockDerrick implements IMultiblock {
       return this.totalMaterials;
    }
 
-   @SideOnly(Side.CLIENT)
-   public boolean overwriteBlockRender(ItemStack stack, int iterator) {
-      return false;
+   public String getManualName() {
+      return "immersivepetroleum:multiblocks/derrick";
+   }
+
+   public void placeForManual(World world) {
+      IEParts.placeForManual(world, this.getStructureManual());
+   }
+
+   public ChunkCoordinates getTriggerForManual() {
+      return new ChunkCoordinates(DerrickStructure.TRIGGER.x, DerrickStructure.TRIGGER.y, DerrickStructure.TRIGGER.z);
    }
 
    public float getManualScale() {
-      return 6.0F;
+      return 10.0F;
    }
 
    @SideOnly(Side.CLIENT)

@@ -1,6 +1,6 @@
 package flaxbeard.immersivepetroleum.common.blocks;
 
-import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.util.Utils;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityOilTank;
 import java.util.ArrayList;
 import java.util.Random;
@@ -52,7 +52,7 @@ public final class BlockOilTankMultiblock extends BlockContainer {
             TileEntityOilTank tile = (TileEntityOilTank)raw;
             if (tile.master() != null && tile.isFormed()) {
                ItemStack held = player.getCurrentEquippedItem();
-               if (held != null && held.getItem() == IEContent.itemTool && held.getItemDamage() == 0) {
+               if (Utils.isHammer(held)) {
                   if (world.isRemote) {
                      return true;
                   } else {

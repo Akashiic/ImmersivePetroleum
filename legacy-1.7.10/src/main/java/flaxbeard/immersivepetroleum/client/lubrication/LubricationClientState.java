@@ -8,7 +8,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 import flaxbeard.immersivepetroleum.common.PetroleumConfig;
 import flaxbeard.immersivepetroleum.common.lubrication.LubricationMachines;
 import flaxbeard.immersivepetroleum.common.lubrication.LubricationNetwork;
-import flaxbeard.immersivepetroleum.common.lubrication.PetroleumLubricationContent;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -63,7 +62,7 @@ public final class LubricationClientState {
                         if (LubricationMachines.isActive(target)) {
                            LubricationMachines.animate(target);
                            if (value.remaining % 50 == 0) {
-                              PetroleumLubricationContent.particles.drips(this.world, value.x + 0.5, value.y + 1.5, value.z + 0.5);
+                              LubricationMachines.drip(target);
                            }
                         }
 

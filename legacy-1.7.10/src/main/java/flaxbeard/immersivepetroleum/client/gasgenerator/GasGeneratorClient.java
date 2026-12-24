@@ -102,7 +102,7 @@ public final class GasGeneratorClient {
       }
 
       if (tile.isActive() && tile.getWorldObj().getTotalWorldTime() % 4L == 0L) {
-         ForgeDirection facing = tile.getFacing();
+         ForgeDirection facing = tile.getFront();
          ForgeDirection right = facing.getRotation(ForgeDirection.UP);
          tile.getWorldObj()
             .spawnParticle(

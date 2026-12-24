@@ -1,7 +1,7 @@
 package flaxbeard.immersivepetroleum.common.flarestack;
 
+import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.ImmersiveEngineering;
-import blusunrize.immersiveengineering.common.IEContent;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -95,7 +95,7 @@ public final class BlockFlarestack extends Block {
          return false;
       } else {
          ItemStack held = player.getCurrentEquippedItem();
-         if (held == null || held.getItem() != IEContent.itemTool || held.getItemDamage() != 0) {
+         if (!Utils.isHammer(held)) {
             player.addChatComponentMessage(new ChatComponentTranslation("flarestack.immersivepetroleum.contents", new Object[]{tile.getAmount(), tile.getDrained()}));
             return true;
          } else if (!tile.invert(player)) {

@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickMaterials;
 import flaxbeard.immersivepetroleum.common.machine.derrick.DerrickStructure;
@@ -55,7 +56,7 @@ final class DerrickOrientationMatrixProbe {
       for (DerrickStructure.Entry entry : DerrickStructure.getEntries()) {
          DerrickStructure.WorldPos pos = DerrickStructure.toWorld(masterX, masterY, masterZ, facing, mirrored, entry.getPos());
          require(
-            world.setBlock(pos.x, pos.y, pos.z, DerrickMaterials.getBlock(entry.getComponent()), DerrickMaterials.getWorldMeta(entry.getComponent()), 3),
+            IEParts.place(world, pos.x, pos.y, pos.z, DerrickMaterials.getBlock(entry.getComponent()), DerrickMaterials.getWorldMeta(entry.getComponent()), 3),
             "template placement failed at " + pos
          );
       }

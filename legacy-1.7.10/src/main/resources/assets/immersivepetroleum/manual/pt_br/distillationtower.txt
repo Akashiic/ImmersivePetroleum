@@ -1,0 +1,22 @@
+Torre de Destilação
+Nada ecológica
+<&distillationtower0>A Torre de Destilação é a máquina principal, e faminta de energia, de uma refinaria de petróleo moderna.
+Ela é formada por uma unidade de aquecimento e uma coluna de fracionamento.<np>
+Para formar a estrutura, monte-a como na página anterior e use o Martelo de Engenheiro no bloco de engenharia de redstone.
+
+A energia entra pela tomada no topo da unidade de aquecimento, e o fluido a separar entra pela base da unidade. Um sinal de redstone no painel de controle interrompe o processo; isso pode ser invertido com a Chave de Fenda de Engenheiro.
+
+A mistura de fluidos produzida sai pela escotilha lateral marcada com um ponto laranja; o Betume, pela escotilha da frente.
+
+A torre de destilação separa os seguintes fluidos em suas frações:
+
+50mB/t de <link;immersivepetroleum:fluids;Petróleo Bruto;crude> em
+|   15mB/t de <link;immersivepetroleum:fluids;Nafta;naphtha>
+|   20mB/t de <link;immersivepetroleum:fluids;Querosene;kerosene>
+|   30mB/t de <link;immersivepetroleum:fluids;Diesel Sulfurado;diesel>
+|   10mB/t de <link;immersivepetroleum:fluids;Lubrificante;lubricant>
+|   0,07/t de <link;immersivepetroleum:fluids;Betume;bitumen>.
+
+10mB/t de <link;immersivepetroleum:fluids;querosene;lubricant> em
+|   5mB/t de <link;immersivepetroleum:fluids;Benzol;benzol>
+|   5mB/t de <link;immersivepetroleum:fluids;Diesel Sulfurado;diesel>.<np>§lConexões§r: O fluido entra pela porta lateral embaixo da unidade de aquecimento. A energia entra na tomada em cima da unidade de aquecimento. Os fluidos destilados saem pela escotilha lateral com o ponto laranja, e o betume sai pela escotilha da frente. Um sinal de redstone no painel de controle para a torre. Clique com o botão direito na torre para ver os tanques.

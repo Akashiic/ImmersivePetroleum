@@ -9,6 +9,7 @@ import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
 import flaxbeard.immersivepetroleum.common.machine.coker.CokerMaterials;
 import flaxbeard.immersivepetroleum.common.machine.coker.CokerStructure;
 import flaxbeard.immersivepetroleum.common.tile.TileEntityCokerUnit;
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -311,9 +313,16 @@ public final class MultiblockCokerUnit implements IMultiblock {
       return this.totalMaterials;
    }
 
-   @SideOnly(Side.CLIENT)
-   public boolean overwriteBlockRender(ItemStack stack, int iterator) {
-      return false;
+   public String getManualName() {
+      return "immersivepetroleum:multiblocks/cokerunit";
+   }
+
+   public void placeForManual(World world) {
+      IEParts.placeForManual(world, this.getStructureManual());
+   }
+
+   public ChunkCoordinates getTriggerForManual() {
+      return new ChunkCoordinates(CokerStructure.TRIGGER.x, CokerStructure.TRIGGER.y, CokerStructure.TRIGGER.z);
    }
 
    public float getManualScale() {

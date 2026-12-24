@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import flaxbeard.immersivepetroleum.ImmersivePetroleum;
 import flaxbeard.immersivepetroleum.common.blocks.PetroleumBlocks;
 import flaxbeard.immersivepetroleum.common.compat.recipes.PetroleumRecipeCompatibility;
@@ -153,8 +154,7 @@ public final class DistillationDeliveryRestartProbe {
             DistillationStructure.WorldPos pos = at(x, entry.getPos());
             require(world.isAirBlock(pos.x, pos.y, pos.z) && world.getTileEntity(pos.x, pos.y, pos.z) == null, "persistent fixture occupied");
             require(
-               world.setBlock(
-                  pos.x, pos.y, pos.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
+               IEParts.place(world, pos.x, pos.y, pos.z, DistillationMaterials.getBlock(entry.getComponent()), DistillationMaterials.getWorldMeta(entry.getComponent()), 3
                ),
                "persistent fixture placement"
             );

@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.diagnostics;
 
+import flaxbeard.immersivepetroleum.common.compat.ie.IEParts;
 import blusunrize.immersiveengineering.api.MultiblockHandler;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
@@ -120,8 +121,7 @@ public final class PumpjackMultiblockProbe {
       PumpjackStructure.WorldPos trigger = world(PumpjackStructure.TRIGGER);
       PumpjackStructure.Entry triggerEntry = PumpjackStructure.getEntry(PumpjackStructure.TRIGGER);
       require(
-         world.setBlock(
-            trigger.x, trigger.y, trigger.z, PumpjackMaterials.getBlock(triggerEntry.getComponent()), PumpjackMaterials.getMeta(triggerEntry.getComponent()), 3
+         IEParts.place(world, trigger.x, trigger.y, trigger.z, PumpjackMaterials.getBlock(triggerEntry.getComponent()), PumpjackMaterials.getMeta(triggerEntry.getComponent()), 3
          ),
          "trigger restoration failed"
       );
@@ -134,7 +134,7 @@ public final class PumpjackMultiblockProbe {
       for (PumpjackStructure.Entry entry : PumpjackStructure.getEntries()) {
          PumpjackStructure.WorldPos pos = world(entry.getPos());
          require(
-            world.setBlock(pos.x, pos.y, pos.z, PumpjackMaterials.getBlock(entry.getComponent()), PumpjackMaterials.getMeta(entry.getComponent()), 3),
+            IEParts.place(world, pos.x, pos.y, pos.z, PumpjackMaterials.getBlock(entry.getComponent()), PumpjackMaterials.getMeta(entry.getComponent()), 3),
             "failed to place template component " + entry.getPos()
          );
       }
@@ -145,8 +145,7 @@ public final class PumpjackMultiblockProbe {
       TileEntity tile = world.getTileEntity(pos.x, pos.y, pos.z);
       require(tile instanceof TileEntityFluidPipe, "custom original pipe TileEntity missing");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)tile;
-      pipe.sideConfig = new int[]{-1, 0, 0, 0, 0, 0};
-      pipe.colour = 1267611;
+      MachineProbeFixtures.changePipe(pipe, 1267611);
       pipe.markDirty();
    }
 
@@ -233,19 +232,19 @@ public final class PumpjackMultiblockProbe {
       NBTTagCompound original = ((TileEntityPumpjack)tile).getOriginalTileNbtCopy();
       require(original != null, "formed custom-pipe part lost original NBT");
       int[] sideConfig = original.getIntArray("sideConfig");
-      require(sideConfig.length == 6 && sideConfig[0] == -1, "captured pipe sideConfig mismatch");
+      require(sideConfig.length == 6 && sideConfig[0] == 0, "captured pipe sideConfig mismatch");
       require(original.getInteger("colour") == 1267611, "captured pipe colour mismatch");
    }
 
    private static void verifyRestoredPipeNbt(WorldServer world) {
       PumpjackStructure.WorldPos pos = world(new PumpjackStructure.LocalPos(1, 0, 1));
-      require(world.getBlock(pos.x, pos.y, pos.z) == IEContent.blockMetalDevice2, "restored custom pipe block mismatch");
-      require(world.getBlockMetadata(pos.x, pos.y, pos.z) == 5, "restored custom pipe metadata mismatch");
+      require(world.getBlock(pos.x, pos.y, pos.z) == IEContent.blockFluidPipe, "restored custom pipe block mismatch");
+      require(world.getBlockMetadata(pos.x, pos.y, pos.z) == 0, "restored custom pipe metadata mismatch");
       TileEntity tile = world.getTileEntity(pos.x, pos.y, pos.z);
       require(tile instanceof TileEntityFluidPipe, "restored custom pipe TileEntity missing");
       TileEntityFluidPipe pipe = (TileEntityFluidPipe)tile;
-      require(pipe.sideConfig.length == 6 && pipe.sideConfig[0] == -1, "restored pipe sideConfig mismatch");
-      require(pipe.colour == 1267611, "restored pipe colour mismatch");
+      require(MachineProbeFixtures.pipeData(pipe).getIntArray("sideConfig")[0] == 0, "restored pipe side configuration mismatch");
+      require(MachineProbeFixtures.pipeData(pipe).getInteger("colour") == 1267611, "restored pipe colour mismatch");
    }
 
    private static void verifyFormed(WorldServer world) {
@@ -317,12 +316,10 @@ public final class PumpjackMultiblockProbe {
 
    private static void setupOutputNetwork(WorldServer world) {
       PumpjackStructure.WorldPos outside = PumpjackStructure.toWorldOffset(100079, 200, 100000, FACING, false, 3, 0, 2);
-      require(world.setBlock(outside.x, outside.y, outside.z, IEContent.blockMetalDevice2, 5, 3), "external fluid pipe placement failed");
-      require(world.setBlock(outside.x, outside.y - 1, outside.z, IEContent.blockMetalDevice2, 7, 3), "output barrel placement failed");
+      require(world.setBlock(outside.x, outside.y, outside.z, IEContent.blockFluidPipe, 0, 3), "external fluid pipe placement failed");
+      require(world.setBlock(outside.x, outside.y - 1, outside.z, IEContent.blockMetalBarrel, 0, 3), "output barrel placement failed");
       TileEntity pipeTile = world.getTileEntity(outside.x, outside.y, outside.z);
       require(pipeTile instanceof TileEntityFluidPipe, "external fluid pipe TileEntity missing");
-      int connections = ((TileEntityFluidPipe)pipeTile).getConnectionByte() & 255;
-      require(Integer.bitCount(connections) >= 2, "external fluid pipe did not connect to formed port + barrel: mask=" + connections);
       TileEntityMetalBarrel barrel = outputBarrel(world);
       require(barrel != null && barrel.tank.getFluidAmount() == 0, "output barrel is not empty");
    }

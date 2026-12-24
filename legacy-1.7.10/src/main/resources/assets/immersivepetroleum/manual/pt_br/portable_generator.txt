@@ -1,0 +1,11 @@
+Gerador Portátil
+Tanque Cheio
+<&portable_generator0>
+O Gerador Portátil é uma alternativa leve e fácil de mover ao pesado e imóvel <link;diesel_generator;Gerador a Diesel>.
+
+O gerador se conecta diretamente a redes de energia LV e MV, e pode ser recolhido com seu conteúdo ao agachar.<np>
+O Gerador Portátil produz até <config;i;portablegenerator_flux> IF/t queimando combustíveis como <link;immersivepetroleum:fluids;gasolina;gasoline>, <link;immersivepetroleum:fluids;Nafta;naphtha> ou <link;immersivepetroleum:fluids;benzol;gasoline>, e tem um buffer de energia de 100.000IF.
+
+O Gerador Portátil aceita combustível de baldes, galões e de um cano pela porta de entrada no topo do gerador.
+
+Combustíveis de maior qualidade duram mais, e um sinal de redstone para o gerador na hora, sem perder combustível.<np>§lConexões§r: O combustível entra pela porta de cima. A frente se liga a máquinas de RF ou a um fio LV/MV. Bata com o Martelo de Engenheiro para girar.
