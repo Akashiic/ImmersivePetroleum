@@ -60,7 +60,7 @@ public final class ProjectorView implements ProjectorScan.Query {
 
    @Override
    public byte check(int i) {
-      if (this.y[i] >= 0 && this.y[i] < this.world.getHeight() && this.world.blockExists(this.x[i], this.y[i], this.z[i])) {
+      if (this.y[i] < this.world.getHeight() && this.world.blockExists(this.x[i], this.y[i], this.z[i])) {
          ProjectorTemplate.Cell cell = this.template.cells.get(i);
          if (cell.matches(this.world, this.x[i], this.y[i], this.z[i])) {
             return 2;

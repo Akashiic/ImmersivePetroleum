@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.well;
 
+import flaxbeard.immersivepetroleum.common.WorldHeight;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -11,8 +12,8 @@ public final class WellState {
    public static final int DERRICK_GRID_CELLS = 4761;
    public static final int MAX_TAPPED_COLUMNS = 4761;
    public static final int MAX_ADDITIONAL_PIPES = 4761;
-   public static final int MIN_WORLD_Y = 0;
-   public static final int MAX_WORLD_Y = 255;
+   public static final int MIN_WORLD_Y = WorldHeight.MIN_Y;
+   public static final int MAX_WORLD_Y = WorldHeight.MAX_Y;
    private final List<WellColumn> tappedColumns = new ArrayList<>();
    private final List<Integer> physicalPipeYs = new ArrayList<>();
    private int pipeUnits;
@@ -80,7 +81,7 @@ public final class WellState {
    }
 
    public void addPhysicalPipeY(int y) {
-      if (y >= 0 && y <= 255) {
+      if (WorldHeight.isValid(y)) {
          if (!this.physicalPipeYs.contains(y)) {
             this.physicalPipeYs.add(y);
          }
@@ -96,7 +97,7 @@ public final class WellState {
    public boolean removePhysicalPipeBeforeVirtualPhase(int y) {
       if (this.pastPhysicalPart) {
          return false;
-      } else if (y >= 0 && y <= 255) {
+      } else if (WorldHeight.isValid(y)) {
          this.physicalPipeYs.remove(Integer.valueOf(y));
          if (this.wellPipeLength > 0) {
             this.wellPipeLength--;

@@ -53,6 +53,7 @@ public final class WellStateProbe {
       state.addTappedColumn(new WellColumn(10, 20));
       state.addPhysicalPipeY(200);
       state.addPhysicalPipeY(199);
+      state.addPhysicalPipeY(-60);
       state.setAdditionalPipes(9);
       state.loadPipeItem();
       require(!state.usePipeUnit(), "first pipe unit unexpectedly completed well");

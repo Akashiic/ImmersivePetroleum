@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.projector;
 
+import flaxbeard.immersivepetroleum.common.WorldHeight;
 import net.minecraft.nbt.NBTTagCompound;
 
 public final class ProjectorSettings {
@@ -44,8 +45,7 @@ public final class ProjectorSettings {
          && x <= 30000000
          && z >= -30000000
          && z <= 30000000
-         && y >= 0
-         && y <= 255) {
+         && WorldHeight.isValid(y)) {
          this.tokenHigh = high;
          this.tokenLow = low;
          this.revision = revision;

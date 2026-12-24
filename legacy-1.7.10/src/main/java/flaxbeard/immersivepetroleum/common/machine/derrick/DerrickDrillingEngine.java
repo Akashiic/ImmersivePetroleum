@@ -1,5 +1,6 @@
 package flaxbeard.immersivepetroleum.common.machine.derrick;
 
+import flaxbeard.immersivepetroleum.common.WorldHeight;
 import flaxbeard.immersivepetroleum.common.well.WellState;
 
 public final class DerrickDrillingEngine {
@@ -38,7 +39,7 @@ public final class DerrickDrillingEngine {
          throw new IllegalArgumentException("fluid");
       } else if (world == null) {
          throw new IllegalArgumentException("world");
-      } else if (realPipeLength < 0 || realPipeLength > 255) {
+      } else if (realPipeLength < 0 || realPipeLength > WorldHeight.MAX_Y - WorldHeight.MIN_Y) {
          throw new IllegalArgumentException("realPipeLength");
       } else if (!enabled) {
          return clean(DerrickDrillingEngine.Status.DISABLED, false, false, false, 0, 0, 0);
@@ -105,7 +106,7 @@ public final class DerrickDrillingEngine {
                   return clean(DerrickDrillingEngine.Status.PHYSICAL_BLOCKED, pipeLoaded, true, false, energy(), 0, 0);
                } else {
                   int y = placement.getY();
-                  if (y >= 0 && y <= 255 && !well.getPhysicalPipeYs().contains(y)) {
+                  if (WorldHeight.isValid(y) && !well.getPhysicalPipeYs().contains(y)) {
                      DerrickDrillingEngine.FluidCommit concrete = commitFluid(fluid, "concrete");
                      if (concrete.failure != null) {
                         return rollbackPlacementAndEnergy(state, timerBeforeAdvance, world, y, energy, pipeLoaded, concrete.detail, concrete.uncertain);

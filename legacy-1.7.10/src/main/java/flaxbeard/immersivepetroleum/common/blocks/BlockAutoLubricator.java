@@ -56,7 +56,7 @@ public final class BlockAutoLubricator extends BlockContainer {
    }
 
    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-      if (y >= 0 && y + 1 < world.getActualHeight()) {
+      if (y + 1 < world.getActualHeight()) {
          for (int i = 0; i < 2; i++) {
             if (!world.blockExists(x, y + i, z) || !world.isAirBlock(x, y + i, z) || world.getTileEntity(x, y + i, z) != null) {
                return false;

@@ -60,7 +60,7 @@ public final class BlockPetroleumCandle extends Block {
    }
 
    public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-      return super.canPlaceBlockAt(world, x, y, z) && y > 0 && world.isSideSolid(x, y - 1, z, ForgeDirection.UP);
+      return super.canPlaceBlockAt(world, x, y, z) && world.blockExists(x, y - 1, z) && world.isSideSolid(x, y - 1, z, ForgeDirection.UP);
    }
 
    public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {

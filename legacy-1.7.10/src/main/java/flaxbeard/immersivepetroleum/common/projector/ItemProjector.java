@@ -142,7 +142,7 @@ public final class ItemProjector extends Item {
                int facing = horizontal(player);
                int anchorX = transform.alignX(x, facing);
                int anchorZ = transform.alignZ(z, facing);
-               if (baseY >= 0
+               if (world.blockExists(x, baseY, z)
                   && baseY + template.sizeY <= world.getHeight()
                   && anchorX >= -30000000
                   && anchorX <= 30000000
